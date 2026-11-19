@@ -1,0 +1,23 @@
+# Môi trường dev: Postgres 16 local, tự tạo schema + bảng + user từ infra/db/*.sql
+# Chạy:            docker compose -f docker-compose.dev.yml up -d
+# Làm lại từ đầu:  docker compose -f docker-compose.dev.yml down -v
+services:
+  db:
+    image: postgres:16
+    container_name: gamepulse-db
+    environment:
+      POSTGRES_DB: gamepulse
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_local}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/db:/docker-entrypoint-initdb.d:ro
+      - gamepulse_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gamepulse"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  gamepulse_pg:

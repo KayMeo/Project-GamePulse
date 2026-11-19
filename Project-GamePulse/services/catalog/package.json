@@ -1,0 +1,14 @@
+{
+  "name": "@gamepulse/catalog-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "db:types": "kysely-codegen --dialect postgres --url \"$DATABASE_URL_CATALOG\" --include-pattern \"{core,marts}.*\" --camel-case --out-file src/db/types.generated.ts",
+    "openapi": "tsx src/openapi/generate.ts"
+  }
+}

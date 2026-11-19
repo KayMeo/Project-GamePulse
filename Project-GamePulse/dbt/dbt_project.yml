@@ -1,0 +1,32 @@
+name: gamepulse
+version: "0.1.0"
+config-version: 2
+profile: gamepulse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  gamepulse:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: staging
+      +materialized: view
+    core:
+      +schema: core
+      +materialized: table
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  gamepulse:
+    +schema: core
+    metric_catalog:
+      +schema: marts

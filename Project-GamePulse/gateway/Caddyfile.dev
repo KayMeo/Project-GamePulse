@@ -1,0 +1,17 @@
+# Gateway local (tuỳ chọn – có thể chạy trực tiếp Vite proxy thay vì Caddy khi dev)
+# Truy cập: http://localhost:8080
+:8080 {
+	encode zstd gzip
+
+	handle_path /api/catalog/* {
+		reverse_proxy catalog:3001
+	}
+
+	handle_path /api/analytics/* {
+		reverse_proxy analytics:3002
+	}
+
+	handle {
+		reverse_proxy frontend:5173
+	}
+}

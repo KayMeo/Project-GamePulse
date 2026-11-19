@@ -1,0 +1,22 @@
+# Sao chép thành dbt/profiles.yml (đã có trong .gitignore) hoặc ~/.dbt/profiles.yml
+gamepulse:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: pipeline
+      password: "{{ env_var('DBT_PASSWORD', 'pipeline_local') }}"
+      dbname: gamepulse
+      schema: staging
+      threads: 4
+    prod:
+      type: postgres
+      host: "{{ env_var('DBT_HOST') }}"
+      port: 5432
+      user: pipeline
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: gamepulse
+      schema: staging
+      threads: 4

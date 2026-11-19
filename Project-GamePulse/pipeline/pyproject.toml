@@ -1,0 +1,29 @@
+[project]
+name = "gamepulse-pipeline"
+version = "0.1.0"
+description = "Data collection pipeline for GamePulse"
+requires-python = ">=3.12"
+# Phiên bản cụ thể sẽ ghim sau khi cài lần đầu (pip freeze / uv lock)
+dependencies = [
+    "httpx",
+    "boto3",
+    "psycopg[binary]",
+    "prefect",
+    "pyyaml",
+    "pydantic",
+    "tenacity",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+dbt = ["dbt-postgres"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100

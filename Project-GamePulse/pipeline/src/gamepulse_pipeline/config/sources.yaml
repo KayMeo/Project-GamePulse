@@ -1,0 +1,30 @@
+# Cấu hình nguồn dữ liệu. Giá trị rate limit là ƯỚC TÍNH – xác minh lại trong spike (Ngày 1–2).
+region:
+  country_code: US
+  currency: USD
+
+error_threshold_pct: 10   # > 10% game lỗi → lần chạy failed
+
+sources:
+  steam_web_api:
+    base_url: https://api.steampowered.com
+    daily_limit: 100000          # đã xác minh: Steam Web API Terms of Use
+    min_interval_seconds: 0.2
+  steam_store:
+    base_url: https://store.steampowered.com
+    min_interval_seconds: 1.5    # cộng đồng: ~200 request / 5 phút / IP
+  steam_reviews:
+    endpoint: IUserReviewsService/GetAppReviews/v1   # thay cho /appreviews (deprecated)
+    min_interval_seconds: 1.0    # chưa rõ giới hạn – xác minh trong spike
+  itad:
+    base_url: https://api.isthereanydeal.com
+    window_seconds: 300
+    max_requests_per_window: 1000   # đã xác minh: docs.isthereanydeal.com
+  igdb:
+    base_url: https://api.igdb.com/v4
+    max_requests_per_second: 4
+    max_open_requests: 8
+    max_results_per_request: 500
+  steamspy:
+    base_url: https://steamspy.com/api.php
+    min_interval_seconds: 1.0

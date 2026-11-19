@@ -1,0 +1,36 @@
+metric_code,name,label,source,formula,min_data
+M-P01,Current players,provided,Steam,Latest value of core.fact_player_snapshot,1 hour
+M-P02,Avg players 24h,derived,,Mean of hourly snapshots in the last 24 hours (missing hours excluded),24 hours
+M-P03,Peak players 24h,derived,,Max of hourly snapshots in the last 24 hours,24 hours
+M-P04,Avg players 7d,derived,,Mean of hourly snapshots in the last 7 days (missing hours excluded),7 days
+M-P05,Player growth 7d,derived,,(avg last 7 days - avg previous 7 days) / avg previous 7 days,14 days
+M-P06,Data coverage,derived,,Actual snapshots / expected snapshots in the period,
+M-R01,Total / positive / negative reviews,provided,Steam,Latest core.fact_review_snapshot,1 day
+M-R02,Review score description,provided,Steam,Steam review summary label,1 day
+M-R03,Positive ratio,derived,,positive / total,1 day
+M-R04,Confidence-adjusted score,derived,,"Wilson score lower bound (95%): (p + z^2/2n - z*sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n), z = 1.96",1 day
+M-R05,Review velocity,derived,,"total_reviews(d) - total_reviews(d-1), 7-day average",7 days
+M-R06,Critic score,provided,Steam / IGDB,Critic score when the source provides it,
+M-G01,Current / regular price / discount,provided,Steam / IsThereAnyDeal,Current row of core.fact_price_history,1 day
+M-G02,Historical low,derived,,Minimum observed price per store across available history,Backfill
+M-G03,Is at historical low,derived,,current_price <= historical_low,Backfill
+M-G04,Discount frequency,derived,,Share of days on sale in the last 365 days,Backfill
+M-G05,Days since last discount,derived,,Days since the last discount period ended,Backfill
+M-G06,Best store price,derived,,Store with the lowest current price among tracked stores,1 day
+M-M01,Games per genre,derived,,Count of tracked games in the genre,
+M-M02,Genre player volume,derived,,Sum of daily avg players of all games tagged with the genre (a game counts in every genre it has),1 day
+M-M03,Genre player reach,derived,,Genre player volume / total daily avg players of all tracked games (does not sum to 100%),1 day
+M-M04,Genre growth 7d,derived,,Same as M-P05 applied to genre player volume,14 days
+M-M05,Genre median price,derived,,Median regular price of paid games in the genre,1 day
+M-M06,Genre avg discount,derived,,Mean discount of games currently on sale in the genre,1 day
+M-M07,Genre median positive ratio,derived,,Median of M-R03 in the genre,1 day
+M-M08,Trending game,derived,,Highest M-P05 among games with avg players 7d >= 100,14 days
+M-N01,OS support share,derived,,Share of games supporting Windows / macOS / Linux,
+M-N02,Console availability,derived,,Share of games available on PlayStation / Xbox / Switch (IGDB),
+M-N03,Store price gap,derived,,Share of games cheaper than Steam at another store; mean gap,1 day
+M-E01,Owners range,estimated,SteamSpy,Owner range as reported by SteamSpy; never used for ranking or revenue,
+M-Q01,Last successful run,derived,,Per source and flow from ops.pipeline_run,
+M-Q02,Freshness status,derived,,OK / Stale by threshold (players 3h; price and reviews 36h),
+M-Q03,Entity match rate,derived,,Share of games matched to IGDB / ITAD by method,
+M-Q04,Data quality tests,derived,,Passed / failed tests in the latest run,
+M-Q05,Player data coverage,derived,,System-wide average of M-P06,

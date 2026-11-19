@@ -1,0 +1,25 @@
+# Gateway production trên EC2. DOMAIN = subdomain miễn phí (vd. ten-du-an.duckdns.org)
+# Caddy tự cấp HTTPS (Let's Encrypt) khi DOMAIN trỏ đúng về Elastic IP.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+	}
+
+	handle_path /api/catalog/* {
+		reverse_proxy catalog:3001
+	}
+
+	handle_path /api/analytics/* {
+		reverse_proxy analytics:3002
+	}
+
+	handle {
+		root * /srv/frontend
+		try_files {path} /index.html
+		file_server
+	}
+}

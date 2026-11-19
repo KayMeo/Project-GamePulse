@@ -1,0 +1,10 @@
+{
+  "name": "gamepulse",
+  "private": true,
+  "workspaces": [
+    "services/*"
+  ],
+  "scripts": {
+    "format": "prettier --write \"services/**/*.{ts,json}\""
+  }
+}
