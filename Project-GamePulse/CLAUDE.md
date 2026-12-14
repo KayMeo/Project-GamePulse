@@ -19,7 +19,7 @@
 ## Quy tắc bắt buộc
 
 1. **Ranh giới Data/App là schema database.** Python và Node không gọi nhau, không dùng chung code.
-2. **Backend chỉ đọc** (`catalog_ro`, `analytics_ro`). Không viết INSERT/UPDATE/DELETE trong services.
+2. **Backend chỉ đọc** (`catalog_ro`, `analytics_ro`). Không viết INSERT/UPDATE/DELETE trong services. **Ngoại lệ đã duyệt:** `services/admin` (user `admin_svc`) được ghi, **chỉ vào schema `admin`**; xem `services/admin/README.md`.
 3. **Không import chéo** giữa `services/catalog` và `services/analytics`.
 4. Trong service: `routes → controllers → services → repositories`. **Chỉ `repositories/` chạm database.**
 5. File `src/db/types.generated.ts` do kysely-codegen sinh – **không sửa tay**.

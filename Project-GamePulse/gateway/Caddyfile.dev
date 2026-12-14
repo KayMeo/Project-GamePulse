@@ -11,6 +11,15 @@
 		reverse_proxy analytics:3002
 	}
 
+	handle_path /api/admin/* {
+		reverse_proxy admin:3003
+	}
+
+	redir /admin /admin/
+	handle /admin/* {
+		reverse_proxy admin-ui:5174
+	}
+
 	handle {
 		reverse_proxy frontend:5173
 	}

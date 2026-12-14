@@ -2,9 +2,10 @@
   "name": "gamepulse",
   "private": true,
   "workspaces": [
-    "services/*"
+    "services/*",
+    "admin-ui"
   ],
   "scripts": {
-    "format": "prettier --write \"services/**/*.{ts,json}\""
+    "format": "prettier --write \"services/**/*.{ts,json}\" \"admin-ui/src/**/*.{ts,vue,css}\""
   }
 }

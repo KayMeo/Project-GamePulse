@@ -11,6 +11,17 @@ dist/
 *.tsbuildinfo
 npm-debug.log*
 
+# Logs
+*.log
+logs/
+
+# Build output & cache
+coverage/
+.cache/
+.vite/
+.eslintcache
+.ruff_cache/
+
 # Python
 __pycache__/
 *.pyc
