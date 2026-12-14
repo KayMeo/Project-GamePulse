@@ -2,9 +2,14 @@
   "name": "gamepulse",
   "private": true,
   "workspaces": [
-    "services/*"
+    "services/*",
+    "frontend"
   ],
   "scripts": {
-    "format": "prettier --write \"services/**/*.{ts,json}\""
+    "format": "prettier --write \"services/**/*.{ts,json}\" \"frontend/src/**/*.{ts,vue,css,json}\"",
+    "dev:frontend": "npm run dev -w frontend",
+    "dev:catalog": "npm run dev -w services/catalog",
+    "build:frontend": "npm run build -w frontend",
+    "build:catalog": "npm run build -w services/catalog"
   }
 }
