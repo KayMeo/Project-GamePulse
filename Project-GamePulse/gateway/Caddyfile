@@ -20,6 +20,18 @@
 		reverse_proxy analytics:3002
 	}
 
+	# Admin Dashboard (services/admin + admin-ui)
+	handle_path /api/admin/* {
+		reverse_proxy admin:3003
+	}
+
+	redir /admin /admin/
+	handle_path /admin/* {
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
+	}
+
 	handle {
 		root * /srv/frontend
 		try_files {path} /index.html

@@ -2,10 +2,16 @@ name: CI Pipeline
 
 on:
   pull_request:
-    paths: ["pipeline/**", "dbt/**"]
+    paths:
+      - "Project-GamePulse/pipeline/**"
+      - "Project-GamePulse/dbt/**"
+      - ".github/workflows/ci-pipeline.yml"
   push:
-    branches: [main]
-    paths: ["pipeline/**", "dbt/**"]
+    branches: [main, integration]
+    paths:
+      - "Project-GamePulse/pipeline/**"
+      - "Project-GamePulse/dbt/**"
+      - ".github/workflows/ci-pipeline.yml"
 
 permissions:
   contents: read
@@ -13,20 +19,27 @@ permissions:
 jobs:
   lint-test-audit:
     runs-on: ubuntu-latest
+
     defaults:
       run:
-        working-directory: pipeline
+        working-directory: Project-GamePulse/pipeline
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Install dependencies
         run: |
           pip install -e ".[dev]" pip-audit
+
       - name: Lint
         run: ruff check src tests
+
       - name: Test
-        run: pytest -q || [ $? -eq 5 ] # exit code 5 = no tests collected yet
+        run: pytest -q || [ $? -eq 5 ]
+
       - name: Dependency vulnerability scan
         run: pip-audit

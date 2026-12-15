@@ -1,0 +1,53 @@
+name: CI Frontend
+
+on:
+  pull_request:
+    paths:
+      - "Project-GamePulse/frontend/**"
+      - "Project-GamePulse/admin-ui/**"
+      - "Project-GamePulse/package*.json"
+      - "Project-GamePulse/tsconfig.base.json"
+      - "Project-GamePulse/services/**/package.json"
+      - ".github/workflows/ci-frontend.yml"
+  push:
+    branches: [main, integration]
+    paths:
+      - "Project-GamePulse/frontend/**"
+      - "Project-GamePulse/admin-ui/**"
+      - "Project-GamePulse/package*.json"
+      - "Project-GamePulse/tsconfig.base.json"
+      - "Project-GamePulse/services/**/package.json"
+      - ".github/workflows/ci-frontend.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build-audit:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Project-GamePulse/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --workspace=frontend --workspace=admin-ui --include-workspace-root=false
+
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high --workspace=frontend --workspace=admin-ui
+
+      - name: Build public frontend
+        run: npm run build -w frontend
+
+      - name: Build admin UI
+        run: npm run build -w admin-ui

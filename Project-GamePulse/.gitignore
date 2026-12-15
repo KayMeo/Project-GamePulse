@@ -9,19 +9,19 @@ dbt/profiles.yml
 # Node
 node_modules/
 dist/
-coverage/   
+coverage/
 *.tsbuildinfo
 npm-debug.log*
 
-# Environment variables
-.env
-.env.*
-!.env.example
-!.env.prod.example
-
 # Logs
 *.log
-npm-debug.log*
+logs/
+
+# Build output & cache
+.cache/
+.vite/
+.eslintcache
+.ruff_cache/
 
 # Python
 __pycache__/
@@ -36,7 +36,7 @@ dbt/target/
 dbt/dbt_packages/
 dbt/logs/
 
-# Data / dumps (không commit dữ liệu)
+# Data / dumps
 *.dump
 *.backup
 *.sql.gz

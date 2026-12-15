@@ -1,5 +1,3 @@
-# Production trên 1 EC2 (dùng với .env.prod, không commit .env.prod)
-# Chạy: docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 services:
   gateway:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-gateway:latest
@@ -15,14 +13,21 @@ services:
     depends_on:
       catalog:
         condition: service_healthy
+      admin:
+        condition: service_healthy
     security_opt:
       - no-new-privileges:true
 
   catalog:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-catalog:latest
     restart: unless-stopped
-    env_file:
-      - .env.prod
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_CATALOG: ${DATABASE_URL_CATALOG}
+      CATALOG_PORT: 3001
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     read_only: true
     cap_drop:
       - ALL
@@ -34,7 +39,30 @@ services:
       timeout: 5s
       retries: 3
 
-  # shortcut: thêm service analytics tại đây khi services/analytics/src/server.ts sẵn sàng
+  admin:
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-admin:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN}
+      ADMIN_PORT: 3003
+      DB_POOL_MAX: ${DB_POOL_MAX:-5}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-8}
+      CATALOG_HEALTH_URL: http://catalog:3001/health
+      ANALYTICS_HEALTH_URL: http://analytics:3002/health
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # Analytics service will be integrated later.
 
 volumes:
   caddy_data:

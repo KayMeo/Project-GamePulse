@@ -3,13 +3,18 @@
   "private": true,
   "workspaces": [
     "services/*",
-    "frontend"
+    "frontend",
+    "admin-ui"
   ],
   "scripts": {
-    "format": "prettier --write \"services/**/*.{ts,json}\" \"frontend/src/**/*.{ts,vue,css,json}\"",
+    "format": "prettier --write \"services/**/*.{ts,json}\" \"frontend/src/**/*.{ts,vue,css,json}\" \"admin-ui/src/**/*.{ts,vue,css,json}\"",
     "dev:frontend": "npm run dev -w frontend",
     "dev:catalog": "npm run dev -w services/catalog",
+    "dev:admin": "npm run dev -w services/admin",
+    "dev:admin-ui": "npm run dev -w admin-ui",
     "build:frontend": "npm run build -w frontend",
-    "build:catalog": "npm run build -w services/catalog"
+    "build:catalog": "npm run build -w services/catalog",
+    "build:admin": "npm run build -w services/admin",
+    "build:admin-ui": "npm run build -w admin-ui"
   }
 }

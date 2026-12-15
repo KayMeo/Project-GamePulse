@@ -1,22 +1,32 @@
 version: 2
+
 updates:
   - package-ecosystem: npm
-    directory: /
+    directory: /Project-GamePulse
     schedule:
       interval: weekly
+
   - package-ecosystem: pip
-    directory: /pipeline
+    directory: /Project-GamePulse/pipeline
     schedule:
       interval: weekly
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+
   - package-ecosystem: docker
-    directory: /gateway
+    directory: /Project-GamePulse/gateway
     schedule:
       interval: weekly
+
   - package-ecosystem: docker
-    directory: /services/catalog
+    directory: /Project-GamePulse/services/catalog
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /Project-GamePulse/services/admin
     schedule:
       interval: weekly

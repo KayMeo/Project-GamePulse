@@ -174,7 +174,9 @@ Thêm: HTTPS tự động, gzip, header bảo mật, CORS tập trung, health ch
 | `marts` | dbt | `catalog_ro`, `analytics_ro` | Bảng tổng hợp cho API |
 | `ops` | Pipeline | `analytics_ro` | Lịch sử chạy, kết quả kiểm tra chất lượng |
 
-**Chỉ user `pipeline` được ghi.** `catalog_ro` và `analytics_ro` chỉ có quyền `SELECT`. Nếu sau này service cần ghi (vd. wishlist) → tạo schema riêng cho service đó.
+**Ngoại lệ đã duyệt (Admin Dashboard):** schema `admin` do `services/admin` ghi bằng user `admin_svc` (chỉ đọc `core`, `marts`, `ops`); `pipeline` đọc `admin.tracked_game` và cập nhật `admin.retry_request`.
+
+**Với các schema dữ liệu, chỉ user `pipeline` được ghi.** `catalog_ro` và `analytics_ro` chỉ có quyền `SELECT`. Nếu sau này service cần ghi (vd. wishlist) → tạo schema riêng cho service đó.
 
 ### 7.2 Quy ước
 

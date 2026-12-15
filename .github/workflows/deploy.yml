@@ -1,0 +1,88 @@
+name: Deploy to EC2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  frontend-check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci-frontend.yml
+
+  services-check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci-services.yml
+
+  build-push:
+    needs: [frontend-check, services-check]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Normalize GHCR owner
+        run: echo "GHCR_OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Catalog
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Project-GamePulse
+          file: ./Project-GamePulse/services/catalog/Dockerfile
+          push: true
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-catalog:latest
+
+      - name: Build and push Admin
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Project-GamePulse
+          file: ./Project-GamePulse/services/admin/Dockerfile
+          push: true
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-admin:latest
+
+      - name: Build and push Gateway
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Project-GamePulse
+          file: ./Project-GamePulse/gateway/Dockerfile
+          push: true
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-gateway:latest
+
+  deploy:
+    needs: build-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          install -m 600 <(printf '%s\n' "$EC2_SSH_KEY") /tmp/ec2_key
+          trap 'rm -f /tmp/ec2_key' EXIT
+
+          ssh -i /tmp/ec2_key -o StrictHostKeyChecking=accept-new "$EC2_USER@$EC2_HOST" "
+            cd ~/Project-GamePulse &&
+            git switch main &&
+            git pull --ff-only origin main &&
+            cd Project-GamePulse &&
+            docker compose -f docker-compose.prod.yml --env-file .env.prod pull &&
+            docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --remove-orphans --wait &&
+            docker image prune -f
+          "
