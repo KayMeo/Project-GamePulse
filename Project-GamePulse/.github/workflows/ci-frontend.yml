@@ -1,0 +1,25 @@
+name: CI Frontend
+
+on:
+  pull_request:
+    paths: ["frontend/**", "package-lock.json"]
+  push:
+    branches: [main]
+    paths: ["frontend/**", "package-lock.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --workspace=frontend --include-workspace-root=false
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run build -w frontend
