@@ -1,11 +1,15 @@
 # CLAUDE.md – hướng dẫn cho Claude Code
 
-> Bản rút gọn. Bản đầy đủ sẽ bổ sung ở Bước 12 của kế hoạch. Kiến trúc chi tiết: `docs/kien-truc-he-thong.md`.
+> Kiến trúc: `docs/kien-truc-he-thong.md`. Kế hoạch và đặc tả phần Data: `docs/data-plan.md`.
+> Mỗi thư mục chính có CLAUDE.md riêng (`pipeline/`, `dbt/`, `services/analytics/`) với quy tắc chi tiết.
+
+## Trạng thái hiện tại: local-first
+
+AWS chưa dựng. Pipeline chạy trên máy local: Postgres trong Docker, bản gốc lưu ở `data/raw/` (`RAW_STORAGE=local`), lập lịch bằng scheduler đơn giản. Code phải chuyển sang S3/RDS chỉ bằng biến môi trường, không sửa code.
 
 ## Dự án
 
-**GamePulse** – nền tảng dữ liệu game PC (Steam, IsThereAnyDeal, IGDB, SteamSpy). Monorepo, 2 người: **Data** (pipeline, dbt, analytics-service) và **App** (catalog-service, frontend, gateway, CI/CD). Hạn: 19/12/2026.
-
+**GamePulse** – nền tảng dữ liệu game PC (Steam, IsThereAnyDeal, IGDB, SteamSpy). Monorepo, 2 người: **Data** (pipeline, dbt, analytics-service) và **App** (catalog-service, frontend, gateway, CI/CD).
 ## Stack (đã chốt – không tự ý thay)
 
 - Pipeline: Python 3.12, httpx, Prefect, boto3 (S3), psycopg
