@@ -26,9 +26,10 @@ models:
     marts:
       +schema: marts
       +materialized: table
+      +contract:
+        enforced: true
 
 seeds:
   gamepulse:
     +schema: staging          # seed phụ trợ không nằm trong core (core chỉ có bảng hợp đồng)
-    metric_catalog:
-      +schema: marts          # = bảng hợp đồng marts.metric_catalog
+    # metric_catalog seed ở staging; model mart_metric_catalog tạo marts.metric_catalog (có contract)

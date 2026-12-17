@@ -13,6 +13,6 @@ seeds:
     config:
       column_types: {steam_appid: integer, source: text, source_game_id: text, note: text}
   - name: metric_catalog
-    description: Danh mục chỉ số (hợp đồng marts.metric_catalog).
+    description: Danh mục chỉ số; model mart_metric_catalog đưa vào marts.metric_catalog.
     config:
       column_types: {metric_code: text, name: text, label: text, source: text, formula: text, min_data: text}

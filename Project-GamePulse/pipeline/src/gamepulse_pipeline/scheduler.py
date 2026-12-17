@@ -7,6 +7,7 @@ Lịch (UTC):
     ingest_players_hourly  mỗi giờ, phút 05
     transform_hourly       mỗi giờ, phút 20  (dbt build +tag:hourly)
     daily_pipeline         01:00             (store → reviews → ITAD → dbt build)
+    retry_worker           mỗi 30 giây       (admin.retry_request từ Admin Dashboard)
 
 Job chỉ là hàm Python thuần; scheduler chỉ bọc bên ngoài.
 """
@@ -20,7 +21,9 @@ from datetime import UTC, datetime
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
+from apscheduler.triggers.interval import IntervalTrigger
 
+from gamepulse_pipeline import retry_worker
 from gamepulse_pipeline.flows import daily, ingest_players
 from gamepulse_pipeline.flows.dbt_runner import run_dbt
 from gamepulse_pipeline.settings import PIPELINE_DIR
@@ -64,6 +67,13 @@ def daily_job() -> None:
         log.exception("daily_pipeline lỗi")
 
 
+def retry_job() -> None:
+    try:
+        retry_worker.poll()
+    except Exception:
+        log.exception("retry_worker lỗi")
+
+
 def build_scheduler() -> BlockingScheduler:
     sched = BlockingScheduler(timezone=UTC)
     common = {"max_instances": 1, "coalesce": True}
@@ -73,6 +83,7 @@ def build_scheduler() -> BlockingScheduler:
                   id="transform_hourly", misfire_grace_time=15 * 60, **common)
     sched.add_job(daily_job, CronTrigger(hour=1, minute=0, timezone=UTC),
                   id="daily_pipeline", misfire_grace_time=3 * 3600, **common)
+    sched.add_job(retry_job, IntervalTrigger(seconds=30), id="retry_worker", **common)
     return sched
 
 
@@ -81,11 +92,15 @@ def main() -> None:
     ap.add_argument("--run-now", action="store_true", help="chạy 1 vòng ngay khi khởi động")
     args = ap.parse_args()
     setup_logging()
+    try:
+        retry_worker.startup()     # yêu cầu 'running' bị bỏ dở → failed
+    except Exception:
+        log.exception("retry_worker.startup lỗi")
     sched = build_scheduler()
     if args.run_now:
         sched.add_job(players_job, id="ingest_players_now",
                       next_run_time=datetime.now(UTC))
-    log.info("Scheduler khởi động: players :05, dbt hourly :20, daily 01:00 (UTC). Ctrl+C để dừng.")
+    log.info("Scheduler khởi động: players :05, dbt hourly :20, daily 01:00 (UTC), retry 30s. Ctrl+C để dừng.")
     try:
         sched.start()
     except (KeyboardInterrupt, SystemExit):

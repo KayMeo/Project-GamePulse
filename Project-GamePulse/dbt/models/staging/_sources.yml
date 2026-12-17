@@ -35,3 +35,10 @@ sources:
     description: Bảng do Admin Dashboard quản lý; pipeline/dbt chỉ đọc.
     tables:
       - name: tracked_game
+
+  - name: ops
+    schema: ops
+    description: Nhật ký lần chạy pipeline và kết quả kiểm tra chất lượng.
+    tables:
+      - name: pipeline_run
+      - name: data_quality_result

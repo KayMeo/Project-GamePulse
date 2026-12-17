@@ -52,6 +52,38 @@ def _summarize(run_results: Path) -> tuple[int, int, list[str]]:
     return len(results), len(bad), sample
 
 
+def test_results(target: Path) -> list[tuple[str, str, str, int | None]]:
+    """(model, check_name, status pass|warn|fail, failed_rows) cho mọi test trong lần chạy."""
+    rr, mf = target / "run_results.json", target / "manifest.json"
+    if not rr.is_file() or not mf.is_file():
+        return []
+    nodes = json.loads(mf.read_text(encoding="utf-8")).get("nodes", {})
+    out = []
+    for r in json.loads(rr.read_text(encoding="utf-8")).get("results", []):
+        uid = r.get("unique_id", "")
+        if not uid.startswith("test."):
+            continue
+        node = nodes.get(uid, {})
+        parents = [n for n in node.get("depends_on", {}).get("nodes", [])
+                   if n.startswith(("model.", "seed.", "source."))]
+        attached = node.get("attached_node") or (parents[0] if parents else "")
+        model = attached.split(".")[-1] if attached else "unknown"
+        status = {"pass": "pass", "warn": "warn"}.get(r.get("status"), "fail")
+        out.append((model, node.get("name", uid.split(".")[2] if "." in uid else uid),
+                    status, r.get("failures")))
+    return out
+
+
+def save_test_results(conn, run_id, rows) -> None:
+    if not rows:
+        return
+    with conn.transaction(), conn.cursor() as cur:
+        cur.executemany(
+            """INSERT INTO ops.data_quality_result (run_id, model, check_name, status, failed_rows)
+               VALUES (%s, %s, %s, %s, %s)""",
+            [(run_id, m, c, st, f) for m, c, st, f in rows])
+
+
 def run_dbt(args: list[str], flow_name: str = "transform") -> dict[str, Any]:
     s = get_settings()
     s.require("DATABASE_URL")
@@ -66,6 +98,8 @@ def run_dbt(args: list[str], flow_name: str = "transform") -> dict[str, Any]:
                                   text=True, encoding="utf-8", errors="replace",
                                   timeout=3 * 3600)
             total, failed, sample = _summarize(DBT_DIR / "target" / "run_results.json")
+            if args and args[0] in ("build", "test"):
+                save_test_results(conn, run_id, test_results(DBT_DIR / "target"))
             tracker.stats.total = tracker.stats.fetched = tracker.stats.loaded = total
             for e in sample:
                 tracker.stats.add_error(e)
