@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: int_tracked_games
+    description: Danh sách game theo dõi (admin.tracked_game nếu có dữ liệu, không thì seed).
+    columns:
+      - name: steam_appid
+        data_tests: [unique, not_null]
+  - name: int_game_source_matching
+    description: Ghép game với nguồn ngoài (manual → ITAD lookup).
+  - name: int_price_observations
+    description: Mọi lần quan sát giá (ITAD history/current + Steam appdetails), đầu vào SCD2.
+    columns:
+      - name: price
+        data_tests:
+          - non_negative

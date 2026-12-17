@@ -53,4 +53,4 @@ Thumbs.db
 
 # Temporary files
 tmp/
-temp/
+temp/dbt/.user.yml

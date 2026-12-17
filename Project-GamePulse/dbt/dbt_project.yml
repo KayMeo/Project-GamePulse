@@ -21,12 +21,14 @@ models:
     core:
       +schema: core
       +materialized: table
+      +contract:
+        enforced: true
     marts:
       +schema: marts
       +materialized: table
 
 seeds:
   gamepulse:
-    +schema: core
+    +schema: staging          # seed phụ trợ không nằm trong core (core chỉ có bảng hợp đồng)
     metric_catalog:
-      +schema: marts
+      +schema: marts          # = bảng hợp đồng marts.metric_catalog

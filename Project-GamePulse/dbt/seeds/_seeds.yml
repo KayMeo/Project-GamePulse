@@ -1,0 +1,18 @@
+version: 2
+
+seeds:
+  - name: tracked_games
+    description: Danh sách 1.000 game lần đầu (D-019). Sau khi Admin nạp admin.tracked_game thì bảng đó được ưu tiên.
+    config:
+      column_types: {steam_appid: integer, name: text, tracking_group: text, tracked_since: date}
+    columns:
+      - name: steam_appid
+        data_tests: [unique, not_null]
+  - name: manual_game_mapping
+    description: Ghép thủ công game ↔ nguồn ngoài (ưu tiên cao nhất).
+    config:
+      column_types: {steam_appid: integer, source: text, source_game_id: text, note: text}
+  - name: metric_catalog
+    description: Danh mục chỉ số (hợp đồng marts.metric_catalog).
+    config:
+      column_types: {metric_code: text, name: text, label: text, source: text, formula: text, min_data: text}
