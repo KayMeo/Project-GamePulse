@@ -40,7 +40,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | analytics-service 7 endpoint, `openapi.json`, Dockerfile, 25 test | `7a17213` |
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
-| Kiểm tra end-to-end (`docs/e2e-check.md`) | (commit kế tiếp) |
+| Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
