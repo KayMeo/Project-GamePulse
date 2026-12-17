@@ -34,6 +34,12 @@ Biến môi trường đọc từ `.env` ở thư mục gốc (`Project-GamePuls
 # dbt bằng tay (profiles: copy ..\dbt\profiles.yml.example ..\dbt\profiles.yml; mặc định user pipeline local)
 cd ..\dbt; ..\pipeline\.venv\Scripts\dbt.exe build --profiles-dir .; ..\pipeline\.venv\Scripts\dbt.exe source freshness --profiles-dir .; cd ..\pipeline
 
+# Retry worker (scheduler đã tự chạy mỗi 30 s; lệnh này xử lý hết hàng đợi rồi thoát)
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.retry_worker --once
+
+# Dump core + marts cho App (tự chạy sau dbt build trong job hằng ngày) → data\dumps\dt=YYYY-MM-DD\
+$env:PG_DUMP_PATH="D:\PostGre\bin\pg_dump.exe"; .\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.daily --only dump
+
 # Chọn lại danh sách ~1.000 game → dbt/seeds/tracked_games.csv (chạy tay, 1 lần)
 .\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.bootstrap_tracked_games
 
@@ -65,7 +71,9 @@ Máy phải bật và scheduler phải chạy thì mới có dữ liệu ngườ
 | `flows/ingest_players.py` | Job người chơi |
 | `flows/daily.py` | Job hằng ngày: store → reviews → ITAD → dbt build |
 | `flows/common.py` | Khung flow: ops.pipeline_run + ghi/nạp raw |
-| `flows/dbt_runner.py` | Chạy dbt như 1 lần chạy trong ops.pipeline_run |
+| `flows/dbt_runner.py` | Chạy dbt như 1 lần chạy trong ops.pipeline_run; ghi kết quả test vào `ops.data_quality_result` |
+| `flows/dump.py` | pg_dump core + marts cho App (local, + S3 khi `RAW_STORAGE=s3`) |
+| `retry_worker.py` | Nhận `admin.retry_request` (DB_CONTRACT.md), chỉ chạy flow trong danh sách cho phép |
 | `flows/bootstrap_tracked_games.py` | Chọn game (D-019) |
 | `scheduler.py` | APScheduler |
 
@@ -83,7 +91,8 @@ Local: `data/raw/source=...` (`LOCAL_RAW_DIR=./data/raw`). S3: `s3://<bucket>/ra
 |---|---|---|
 | `ingest_players_hourly` | Mỗi giờ, phút 05 | ✅ Phiên 1 |
 | `transform_hourly` (dbt `+tag:hourly`) | Mỗi giờ, phút 20 | ✅ Phiên 2 |
-| `daily_pipeline` (store → reviews → ITAD → dbt build) | 01:00 | ✅ Phiên 2 |
+| `daily_pipeline` (store → reviews → ITAD → dbt build → dump) | 01:00 | ✅ Phiên 2–3 |
+| `retry_worker` | Mỗi 30 giây | ✅ Phiên 3 |
 | `ingest_igdb_weekly`, `ingest_steamspy_weekly` | Chủ nhật | Phiên 4 |
 | `bootstrap_tracked_games` | Chạy tay 1 lần | ✅ |
 | Backfill lịch sử ITAD | Tự động trong `daily` (game chưa có lịch sử → 2 năm) | ✅ |

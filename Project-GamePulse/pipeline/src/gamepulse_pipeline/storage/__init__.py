@@ -69,7 +69,7 @@ def decode_records(data: bytes) -> Iterator[RawRecord]:
 
 class RawStorage(ABC):
     @abstractmethod
-    def put(self, key: str, data: bytes) -> str: ...
+    def put(self, key: str, data: bytes, content_type: str | None = None) -> str: ...
 
     @abstractmethod
     def get(self, key: str) -> bytes: ...
@@ -103,7 +103,7 @@ class LocalStorage(RawStorage):
             raise ValueError(f"key không hợp lệ: {key}")
         return path
 
-    def put(self, key: str, data: bytes) -> str:
+    def put(self, key: str, data: bytes, content_type: str | None = None) -> str:
         path = self._path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(path.suffix + ".tmp")
@@ -136,9 +136,10 @@ class S3Storage(RawStorage):
         self.bucket = bucket
         self.client = client
 
-    def put(self, key: str, data: bytes) -> str:
-        self.client.put_object(Bucket=self.bucket, Key=key, Body=data,
-                               ContentType="application/x-ndjson", ContentEncoding="gzip")
+    def put(self, key: str, data: bytes, content_type: str | None = None) -> str:
+        extra = ({"ContentType": content_type} if content_type else
+                 {"ContentType": "application/x-ndjson", "ContentEncoding": "gzip"})
+        self.client.put_object(Bucket=self.bucket, Key=key, Body=data, **extra)
         return key
 
     def get(self, key: str) -> bytes:

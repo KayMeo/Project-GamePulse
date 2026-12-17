@@ -1,9 +1,9 @@
-"""Job hằng ngày (01:00 UTC): store → reviews → ITAD → dbt build.
+"""Job hằng ngày (01:00 UTC): store → reviews → ITAD → dbt build → dump core+marts.
 
 Mỗi bước là 1 lần chạy riêng trong ops.pipeline_run; bước lỗi không chặn bước sau.
 
     python -m gamepulse_pipeline.flows.daily                  # cả chuỗi
-    python -m gamepulse_pipeline.flows.daily --only itad      # 1 bước: store|reviews|itad|dbt
+    python -m gamepulse_pipeline.flows.daily --only itad      # 1 bước: store|reviews|itad|dbt|dump
     python -m gamepulse_pipeline.flows.daily --only itad --limit 5
 
 ITAD: lần đầu lấy lịch sử 2 năm (= backfill), các lần sau từ lần lấy trước (chồng 1 ngày).
@@ -111,6 +111,18 @@ def run(only: str | None = None, limit: int | None = None) -> list[dict[str, Any
             results.append({"flow": name, "status": "failed", "error": type(exc).__name__})
     if only in (None, "dbt"):
         results.append(run_dbt(["build"], flow_name="transform_daily"))
+    if only in (None, "dump"):
+        dbt_ok = only == "dump" or results[-1].get("status") == "success"
+        if dbt_ok:
+            try:
+                from gamepulse_pipeline.flows import dump
+
+                results.append(dump.run())
+            except Exception as exc:     # đã ghi failed vào ops.pipeline_run
+                log.exception("Bước dump lỗi")
+                results.append({"flow": "dump", "status": "failed", "error": type(exc).__name__})
+        else:
+            log.warning("Bỏ qua dump vì dbt build không thành công")
     return results
 
 
@@ -118,7 +130,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     ap = argparse.ArgumentParser(description="Job hằng ngày")
-    ap.add_argument("--only", choices=[*STEPS, "dbt"])
+    ap.add_argument("--only", choices=[*STEPS, "dbt", "dump"])
     ap.add_argument("--limit", type=int)
     a = ap.parse_args()
     print(json.dumps(run(a.only, a.limit), ensure_ascii=False, indent=1))

@@ -135,3 +135,17 @@ def test_get_storage_s3_requires_bucket():
 def test_get_storage_invalid_backend():
     with pytest.raises(RuntimeError):
         get_storage(_settings(raw_storage="ftp"))
+
+
+def test_s3_put_custom_content_type():
+    fake = FakeS3()
+    calls = {}
+    orig = fake.put_object
+
+    def put_object(**kw):
+        calls.update(kw)
+        orig(**kw)
+
+    fake.put_object = put_object
+    S3Storage("b", client=fake).put("dumps/x.dump", b"x", content_type="application/octet-stream")
+    assert calls["ContentType"] == "application/octet-stream" and "ContentEncoding" not in calls
