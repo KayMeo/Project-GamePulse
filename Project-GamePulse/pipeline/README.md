@@ -16,8 +16,12 @@ Biến môi trường đọc từ `.env` ở thư mục gốc (`Project-GamePuls
 ## Lệnh
 
 ```powershell
-# Scheduler chạy liên tục (UTC): người chơi :05, dbt hourly :20, job hằng ngày 01:00.
-# Log: pipeline/logs/scheduler.log
+# Scheduler chạy liên tục (UTC): người chơi :05, dbt hourly :20, job hằng ngày 01:00, retry 30 s.
+# Chạy trong một cửa sổ PowerShell riêng (không phụ thuộc Claude Code); dừng bằng Ctrl+C.
+# Log: pipeline\logs\scheduler.log
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-scheduler.ps1
+
+# Hoặc chạy trực tiếp
 .\.venv\Scripts\python.exe -m gamepulse_pipeline.scheduler
 
 # Như trên, nhưng chạy 1 vòng ngay khi khởi động
@@ -77,6 +81,7 @@ Máy phải bật và scheduler phải chạy thì mới có dữ liệu ngườ
 | `retry_worker.py` | Nhận `admin.retry_request` (DB_CONTRACT.md), chỉ chạy flow trong danh sách cho phép |
 | `flows/bootstrap_tracked_games.py` | Chọn game (D-019) |
 | `scheduler.py` | APScheduler |
+| `../scripts/start-scheduler.ps1` | Khởi động scheduler trong cửa sổ riêng (venv, log) |
 
 ## Quy ước key bản gốc
 

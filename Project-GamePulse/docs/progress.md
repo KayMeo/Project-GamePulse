@@ -40,12 +40,13 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | analytics-service 7 endpoint, `openapi.json`, Dockerfile, 25 test | `7a17213` |
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
+| `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | (commit kế tiếp) |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
 ## Việc đang làm dở
 
 - Không có việc dở trong code.
-- Scheduler đang chạy trên máy Data (tab terminal "gamepulse scheduler v3"): người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và tab phải mở.
+- **Scheduler đang DỪNG** (20:43 giờ máy, 2026-12-17) để chuyển sang chạy trong cửa sổ PowerShell riêng bằng `pipeline/scripts/start-scheduler.ps1`; chờ người dùng tự mở. Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
 
 ## Quyết định người dùng đã trả lời
 
@@ -55,6 +56,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | 2026-12-17 | Gộp `feature/data` vào `integration`? | Chưa gộp, làm tiếp |
 | 2026-12-17 | Commit CI `a00a406` (sửa `.github/`, compose, `.env.prod.example`) | Không push; xuất thành patch `docs/handoff/analytics-ci.patch` cho App, gỡ khỏi nhánh |
 | 2026-12-17 | `PG_DUMP_PATH` | Đọc từ `.env`; người dùng tự điền giá trị |
+| 2026-12-17 | Scheduler chạy ở đâu | Trong cửa sổ PowerShell riêng do người dùng mở (`start-scheduler.ps1`), không chạy trong Claude Code |
 
 Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá ổn định `game_id = steam_appid`, `genre_id` = id Steam, `store_id` = id shop ITAD; seed ở schema `staging`; `marts.metric_catalog` tạo bằng model `mart_metric_catalog`; khôi phục dump bằng `DROP SCHEMA ... CASCADE` + `pg_restore` (không dùng `--clean`).
 
