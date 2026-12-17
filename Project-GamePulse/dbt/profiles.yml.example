@@ -1,22 +1,25 @@
 # Sao chép thành dbt/profiles.yml (đã có trong .gitignore) hoặc ~/.dbt/profiles.yml
+# Pipeline (gamepulse_pipeline.flows.dbt_runner) tự đặt các biến DBT_* từ DATABASE_URL_PIPELINE.
+# Chạy dbt bằng tay: đặt các biến này hoặc dùng giá trị mặc định local.
 gamepulse:
-  target: local
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
   outputs:
     local:
       type: postgres
-      host: localhost
-      port: 5432
-      user: pipeline
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_USER', 'pipeline') }}"
       password: "{{ env_var('DBT_PASSWORD', 'pipeline_local') }}"
-      dbname: gamepulse
+      dbname: "{{ env_var('DBT_DBNAME', 'gamepulse') }}"
       schema: staging
       threads: 4
     prod:
       type: postgres
       host: "{{ env_var('DBT_HOST') }}"
-      port: 5432
-      user: pipeline
+      port: "{{ env_var('DBT_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_USER', 'pipeline') }}"
       password: "{{ env_var('DBT_PASSWORD') }}"
-      dbname: gamepulse
+      dbname: "{{ env_var('DBT_DBNAME', 'gamepulse') }}"
       schema: staging
       threads: 4
+      sslmode: require

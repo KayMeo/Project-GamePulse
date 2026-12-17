@@ -54,3 +54,22 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+dbt/.user.yml
+
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+
+data/
+pipeline/data/
+pipeline/logs/
+
+dbt/target/
+dbt/logs/
+dbt/profiles.yml
+
+**/*.dump
+**/.env
+**/.env.*

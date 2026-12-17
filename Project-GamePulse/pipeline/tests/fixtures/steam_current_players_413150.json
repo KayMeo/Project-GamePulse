@@ -1,0 +1,17 @@
+{
+ "_meta": {
+  "url": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=413150",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:34.318331+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": ""
+ },
+ "payload": {
+  "response": {
+   "player_count": 33265,
+   "result": 1
+  }
+ }
+}

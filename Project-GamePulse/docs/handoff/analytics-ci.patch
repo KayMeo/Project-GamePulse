@@ -1,0 +1,136 @@
+From a00a406ff066543a5e94c2093ebbb34556e5c8b2 Mon Sep 17 00:00:00 2001
+From: B1dIt <B1dgenz@gmail.com>
+Date: Thu, 17 Dec 2026 20:13:16 +0700
+Subject: [PATCH] ci(analytics): build, test and deploy analytics-service
+
+- docker-compose.prod.yml: analytics service (read-only, healthcheck), gateway waits for it
+- deploy.yml: build and push gamepulse-analytics image
+- ci-services.yml: analytics job (npm ci, audit, build, unit tests)
+- .env.prod.example: DATABASE_URL_ANALYTICS
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/workflows/ci-services.yml         | 31 ++++++++++++++++++++++-
+ .github/workflows/deploy.yml              |  8 ++++++
+ Project-GamePulse/.env.prod.example       |  4 +++
+ Project-GamePulse/docker-compose.prod.yml | 23 ++++++++++++++++-
+ 4 files changed, 64 insertions(+), 2 deletions(-)
+
+diff --git a/.github/workflows/ci-services.yml b/.github/workflows/ci-services.yml
+index a404281..c146669 100644
+--- a/.github/workflows/ci-services.yml
++++ b/.github/workflows/ci-services.yml
+@@ -79,4 +79,33 @@ jobs:
+         run: npm run build -w services/admin
+ 
+       - name: Admin tests
+-        run: npm run test -w services/admin
+\ No newline at end of file
++        run: npm run test -w services/admin
++
++  analytics:
++    runs-on: ubuntu-latest
++
++    defaults:
++      run:
++        working-directory: Project-GamePulse
++
++    steps:
++      - uses: actions/checkout@v4
++
++      - uses: actions/setup-node@v4
++        with:
++          node-version: "22"
++          cache: npm
++          cache-dependency-path: Project-GamePulse/package-lock.json
++
++      - name: Install dependencies
++        run: npm ci --workspace=services/analytics --include-workspace-root=false
++
++      - name: Dependency vulnerability scan
++        run: npm audit --omit=dev --audit-level=high --workspace=services/analytics
++
++      - name: Build Analytics
++        run: npm run build -w services/analytics
++
++      - name: Unit tests
++        run: npx vitest run tests/unit
++        working-directory: Project-GamePulse/services/analytics
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 9893388..8b67fd5 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -47,6 +47,14 @@ jobs:
+           push: true
+           tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-catalog:latest
+ 
++      - name: Build and push Analytics
++        uses: docker/build-push-action@v6
++        with:
++          context: ./Project-GamePulse
++          file: ./Project-GamePulse/services/analytics/Dockerfile
++          push: true
++          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-analytics:latest
++
+       - name: Build and push Admin
+         uses: docker/build-push-action@v6
+         with:
+diff --git a/Project-GamePulse/.env.prod.example b/Project-GamePulse/.env.prod.example
+index 3e1e51d..6fc1e63 100644
+--- a/Project-GamePulse/.env.prod.example
++++ b/Project-GamePulse/.env.prod.example
+@@ -9,6 +9,10 @@ CATALOG_PORT=3001
+ CORS_ORIGIN=
+ RATE_LIMIT_MAX=120
+ 
++# Analytics (user analytics_ro: chỉ đọc marts, ops)
++DATABASE_URL_ANALYTICS=postgres://analytics_ro:CHANGE_ME@your-rds-endpoint.rds.amazonaws.com:5432/gamepulse?sslmode=require
++ANALYTICS_PORT=3002
++
+ # Admin
+ DATABASE_URL_ADMIN=postgres://admin_svc:CHANGE_ME@your-rds-endpoint.rds.amazonaws.com:5432/gamepulse?sslmode=require
+ ADMIN_PORT=3003
+diff --git a/Project-GamePulse/docker-compose.prod.yml b/Project-GamePulse/docker-compose.prod.yml
+index 994557e..d577565 100644
+--- a/Project-GamePulse/docker-compose.prod.yml
++++ b/Project-GamePulse/docker-compose.prod.yml
+@@ -15,6 +15,8 @@ services:
+         condition: service_healthy
+       admin:
+         condition: service_healthy
++      analytics:
++        condition: service_healthy
+     security_opt:
+       - no-new-privileges:true
+ 
+@@ -62,7 +64,26 @@ services:
+       timeout: 5s
+       retries: 3
+ 
+-  # Analytics service will be integrated later.
++  analytics:
++    image: ghcr.io/${GHCR_OWNER}/gamepulse-analytics:latest
++    restart: unless-stopped
++    environment:
++      NODE_ENV: production
++      DATABASE_URL_ANALYTICS: ${DATABASE_URL_ANALYTICS}
++      ANALYTICS_PORT: 3002
++      CORS_ORIGIN: ${CORS_ORIGIN:-}
++      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
++      LOG_LEVEL: ${LOG_LEVEL:-info}
++    read_only: true
++    cap_drop:
++      - ALL
++    security_opt:
++      - no-new-privileges:true
++    healthcheck:
++      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
++      interval: 15s
++      timeout: 5s
++      retries: 3
+ 
+ volumes:
+   caddy_data:
+-- 
+2.52.0.windows.1
+

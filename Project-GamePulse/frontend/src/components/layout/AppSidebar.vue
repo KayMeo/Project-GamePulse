@@ -1,12 +1,17 @@
 
 <script setup lang="ts">
-import { Activity, Compass, GitCompareArrows } from "lucide-vue-next";
+import { Activity, House, Compass, GitCompareArrows, ChartNoAxesCombined, Database } from "lucide-vue-next";
 import { RouterLink } from "vue-router";
 import { useCompareStore } from "../../stores/compare.store";
 
 const compare = useCompareStore();
 
 const navigation = [  
+  {
+    label: "Home",
+    path: "/",
+    icon: House,
+  },
   {
     label: "Discovery",
     path: "/discovery",
@@ -16,6 +21,16 @@ const navigation = [
     label: "Compare",
     path: "/compare",
     icon: GitCompareArrows,
+  },
+  {
+    label: "Analytics",
+    path: "/analytics",
+    icon: ChartNoAxesCombined,
+  },
+  {
+    label: "Data Sources",
+    path: "/data-sources",
+    icon: Database,
   },
 ];
 </script>

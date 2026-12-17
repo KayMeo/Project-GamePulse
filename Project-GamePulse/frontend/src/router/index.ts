@@ -6,7 +6,9 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      redirect: "/discovery",
+      name: "home",
+      component: () => import("../pages/HomePage.vue"),
+      meta: { title: "Home" },
     },
     {
       path: "/discovery",
@@ -25,6 +27,18 @@ const router = createRouter({
       name: "compare",
       component: () => import("../pages/ComparePage.vue"),
       meta: { title: "Compare" },
+    },
+    {
+      path: "/analytics",
+      name: "analytics",
+      component: () => import("../pages/AnalyticsPage.vue"),
+      meta: { title: "Analytics" },
+    },
+    {
+      path: "/data-sources",
+      name: "data-sources",
+      component: () => import("../pages/DataSourcesPage.vue"),
+      meta: { title: "Data Sources" },
     },
   ],
 

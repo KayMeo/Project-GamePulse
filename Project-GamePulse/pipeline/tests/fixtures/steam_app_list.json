@@ -1,0 +1,49 @@
+{
+ "_meta": {
+  "url": "https://api.steampowered.com/IStoreService/GetAppList/v1/?include_games=true&include_dlc=false&max_results=5",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:48:48.110847+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "IStoreService/GetAppList max_results=5"
+ },
+ "payload": {
+  "response": {
+   "apps": [
+    {
+     "appid": 10,
+     "name": "Counter-Strike",
+     "last_modified": 1745368572,
+     "price_change_number": 39636801
+    },
+    {
+     "appid": 20,
+     "name": "Team Fortress Classic",
+     "last_modified": 1745368565,
+     "price_change_number": 39636822
+    },
+    {
+     "appid": 30,
+     "name": "Day of Defeat",
+     "last_modified": 1745368580,
+     "price_change_number": 39636803
+    },
+    {
+     "appid": 40,
+     "name": "Deathmatch Classic",
+     "last_modified": 1745368570,
+     "price_change_number": 39636805
+    },
+    {
+     "appid": 50,
+     "name": "Half-Life: Opposing Force",
+     "last_modified": 1745368539,
+     "price_change_number": 39636814
+    }
+   ],
+   "have_more_results": true,
+   "last_appid": 50
+  }
+ }
+}

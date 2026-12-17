@@ -19,8 +19,12 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci-services.yml
 
+  pipeline-check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci-pipeline.yml
+
   build-push:
-    needs: [frontend-check, services-check]
+    needs: [frontend-check, services-check, pipeline-check]
     runs-on: ubuntu-latest
 
     permissions:
@@ -47,6 +51,14 @@ jobs:
           push: true
           tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-catalog:latest
 
+      - name: Build and push Analytics
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Project-GamePulse
+          file: ./Project-GamePulse/services/analytics/Dockerfile
+          push: true
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-analytics:latest
+
       - name: Build and push Admin
         uses: docker/build-push-action@v6
         with:
@@ -54,6 +66,14 @@ jobs:
           file: ./Project-GamePulse/services/admin/Dockerfile
           push: true
           tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-admin:latest
+
+      - name: Build and push Pipeline
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Project-GamePulse
+          file: ./Project-GamePulse/pipeline/Dockerfile
+          push: true
+          tags: ghcr.io/${{ env.GHCR_OWNER }}/gamepulse-pipeline:latest
 
       - name: Build and push Gateway
         uses: docker/build-push-action@v6

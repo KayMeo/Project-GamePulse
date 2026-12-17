@@ -12,7 +12,7 @@ M-R04,Confidence-adjusted score,derived,,"Wilson score lower bound (95%): (p + z
 M-R05,Review velocity,derived,,"total_reviews(d) - total_reviews(d-1), 7-day average",7 days
 M-R06,Critic score,provided,Steam / IGDB,Critic score when the source provides it,
 M-G01,Current / regular price / discount,provided,Steam / IsThereAnyDeal,Current row of core.fact_price_history,1 day
-M-G02,Historical low,derived,,Minimum observed price per store across available history,Backfill
+M-G02,Historical low,derived,,"Minimum observed price per store across available history; for paid games, periods with regular price 0 (not on sale) are excluded",Backfill
 M-G03,Is at historical low,derived,,current_price <= historical_low,Backfill
 M-G04,Discount frequency,derived,,Share of days on sale in the last 365 days,Backfill
 M-G05,Days since last discount,derived,,Days since the last discount period ended,Backfill

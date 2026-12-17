@@ -15,6 +15,13 @@ export default defineConfig({
         rewrite: (path) =>
           path.replace(/^\/api\/catalog/, ""),
       },
+
+      "/api/analytics": {
+        target: "http://localhost:3002",
+        changeOrigin: true,
+        rewrite: (path) =>
+          path.replace(/^\/api\/analytics/, ""),
+      },
     },
   },
 });

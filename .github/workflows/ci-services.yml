@@ -80,3 +80,32 @@ jobs:
 
       - name: Admin tests
         run: npm run test -w services/admin
+
+  analytics:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Project-GamePulse/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --workspace=services/analytics --include-workspace-root=false
+
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high --workspace=services/analytics
+
+      - name: Build Analytics
+        run: npm run build -w services/analytics
+
+      - name: Unit tests
+        run: npx vitest run tests/unit
+        working-directory: Project-GamePulse/services/analytics

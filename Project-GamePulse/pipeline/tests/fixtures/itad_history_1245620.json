@@ -1,0 +1,233 @@
+{
+ "_meta": {
+  "url": "https://api.isthereanydeal.com/games/history/v2?id=018d937f-590c-728b-ac35-38bcff85f086&country=US&shops=61&since=2024-12-17T09%3A42%3A57Z",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:58.153758+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "since=2024-12-17T09:42:57Z"
+ },
+ "payload": [
+  {
+   "timestamp": "2026-03-26T19:06:01+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  },
+  {
+   "timestamp": "2026-03-19T18:28:10+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 38.99,
+     "amountInt": 3899,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 35
+   }
+  },
+  {
+   "timestamp": "2026-01-05T20:17:39+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  },
+  {
+   "timestamp": "2025-12-18T19:18:52+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 38.99,
+     "amountInt": 3899,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 35
+   }
+  },
+  {
+   "timestamp": "2025-07-10T19:53:08+02:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  },
+  {
+   "timestamp": "2025-06-26T23:43:59+02:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 35.99,
+     "amountInt": 3599,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 40
+   }
+  },
+  {
+   "timestamp": "2025-03-20T18:50:03+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  },
+  {
+   "timestamp": "2025-03-13T20:44:44+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 35.99,
+     "amountInt": 3599,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 40
+   }
+  },
+  {
+   "timestamp": "2025-01-02T19:47:39+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  },
+  {
+   "timestamp": "2024-12-19T22:24:19+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 35.99,
+     "amountInt": 3599,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 40
+   }
+  },
+  {
+   "timestamp": "2024-12-17T10:42:57+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 59.99,
+     "amountInt": 5999,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  }
+ ]
+}

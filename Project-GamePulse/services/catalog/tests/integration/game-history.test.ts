@@ -13,6 +13,12 @@ describe("Game History API", () => {
       expect(response.body.type).toBe(type);
       expect(Array.isArray(response.body.data)).toBe(true);
       expect(response.body.data.length).toBeGreaterThan(0);
+      if (type === "reviews") {
+        for (const entry of response.body.data) {
+          expect(entry.snapshot_date)
+            .toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        }
+      }
     });
   }
 

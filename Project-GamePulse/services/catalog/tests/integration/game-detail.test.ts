@@ -13,6 +13,7 @@ describe("Game Detail API", () => {
     expect(Number(response.body.data.game_id)).toBe(1);
     expect(response.body.data.name).toBe("Test RPG Alpha");
     expect(response.body.data.steam_appid).toBe(900001);
+    expect(response.body.data.release_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
 

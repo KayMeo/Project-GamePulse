@@ -5,13 +5,16 @@ on:
     paths:
       - "Project-GamePulse/pipeline/**"
       - "Project-GamePulse/dbt/**"
+      - "Project-GamePulse/.dockerignore"
       - ".github/workflows/ci-pipeline.yml"
   push:
     branches: [main, integration]
     paths:
       - "Project-GamePulse/pipeline/**"
       - "Project-GamePulse/dbt/**"
+      - "Project-GamePulse/.dockerignore"
       - ".github/workflows/ci-pipeline.yml"
+  workflow_call:
 
 permissions:
   contents: read
@@ -33,13 +36,18 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -e ".[dev]" pip-audit
+          pip install -e ".[dev,dbt]" pip-audit
 
       - name: Lint
         run: ruff check src tests
 
       - name: Test
-        run: pytest -q || [ $? -eq 5 ]
+        run: pytest -q
+
+      - name: Validate dbt project
+        run: |
+          cp ../dbt/profiles.yml.example ../dbt/profiles.yml
+          dbt parse --project-dir ../dbt --profiles-dir ../dbt
 
       - name: Dependency vulnerability scan
         run: pip-audit
