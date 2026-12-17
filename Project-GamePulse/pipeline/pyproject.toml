@@ -3,21 +3,21 @@ name = "gamepulse-pipeline"
 version = "0.1.0"
 description = "Data collection pipeline for GamePulse"
 requires-python = ">=3.12"
-# Phiên bản cụ thể sẽ ghim sau khi cài lần đầu (pip freeze / uv lock)
+# Phiên bản tối thiểu = bản đã cài và test lần đầu (17/12/2026, Python 3.13.3)
 dependencies = [
-    "httpx",
-    "boto3",
-    "psycopg[binary]",
-    "prefect",
-    "pyyaml",
-    "pydantic",
-    "tenacity",
-    "apscheduler",      # scheduler local trước khi có Prefect
-    "python-dotenv",
+    "httpx>=0.28",
+    "boto3>=1.35",          # chỉ dùng khi RAW_STORAGE=s3
+    "psycopg[binary]>=3.2",
+    "prefect>=3.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.7",
+    "tenacity>=9.0",
+    "apscheduler>=3.10,<4",  # scheduler local trước khi có Prefect (API 3.x)
+    "python-dotenv>=1.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+dev = ["pytest>=8", "ruff"]
 dbt = ["dbt-postgres"]
 
 [build-system]
@@ -29,3 +29,6 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
