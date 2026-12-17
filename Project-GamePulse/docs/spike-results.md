@@ -11,7 +11,7 @@
 | Steam players: chỉ có giá trị hiện tại | ✅ Đúng |
 | appdetails có `type`, `price_overview`, `genres`, `platforms`, `release_date`, `metacritic` `[GĐ]` | ✅ Có, nhưng `price_overview` không có ở game miễn phí, `metacritic` có thể thiếu |
 | appdetails 1 appid / request `[GĐ ngầm]` | ✅ Đúng: nhiều appid → **400**, trừ khi `filters=price_overview` |
-| GetAppReviews có `review_score`, `review_score_desc`, `total_positive/negative/reviews` `[GĐ]` | ⚠️ **Có trường, nhưng số liệu khác dự kiến** – xem mục 3. **Cần quyết định.** |
+| GetAppReviews có `review_score`, `review_score_desc`, `total_positive/negative/reviews` `[GĐ]` | ⚠️ Có trường, nhưng số liệu khác dự kiến – xem mục 3. **Đã chốt phương án (e) – D-040.** |
 | `/appreviews` cũ đã deprecated | ✅ Xác nhận: giờ **302 về trang chủ store** (HTML), không dùng được |
 | ITAD lookup / prices / history như OpenAPI | ✅ Đúng, thêm vài chi tiết ở mục 4 |
 | IGDB `external_games`, `aggregated_rating` `[GĐ]` | ⏸️ **Chưa kiểm tra – chưa có key Twitch.** Collector IGDB tự bỏ qua, ghi cảnh báo |
@@ -56,7 +56,7 @@
 
   Với game "bình thường" (1091500, 1245620, 413150), số API khớp SteamSpy (chênh < 0,1%). Với 2 game của Valve có lịch sử đặc biệt (Dota 2, CS:GO → CS2), API lệch rất xa so với trang store. Nguyên nhân chưa rõ (có thể API chỉ đếm review sau một mốc, hoặc loại review "off-topic").
 - Giới hạn thực tế `[GĐ]`: chưa thấy; 5 request trong 4,6 s không bị chặn. Không có header rate limit.
-- **Cần quyết định** (chưa đổi thiết kế): xem "Câu hỏi" cuối file.
+- **Đã chốt (e) – D-040:** xem cuối file.
 
 ## 4. IsThereAnyDeal
 
@@ -112,7 +112,7 @@ Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()
 2. appdetails gọi 1 game / request (~1,5 s → 1.000 game ≈ 25 phút/ngày). Giá hằng ngày có thể dùng `filters=price_overview` với nhiều appid để giảm số request – để Phiên 2 cân nhắc.
 3. Chọn game: dùng `GetAppList` + `GetItems` (mục 5b) thay cho SteamSpy `request=all` + appdetails như gợi ý ban đầu. Cùng quy tắc D-019; chỉ đổi nguồn ứng viên vì nhanh hơn nhiều và tổng review lấy thẳng từ Steam.
 
-## Câu hỏi cần quyết định
+## Quyết định nguồn review (D-040, chốt 17/12/2026: phương án e)
 
 **Nguồn tổng review cho `core.fact_review_snapshot`:** API mới lệch nặng với Dota 2 / CS2. Các lựa chọn:
 - (a) Dùng `GetAppReviews` với `languages[0]=all` và chấp nhận lệch ở vài game của Valve (ghi chú trong `metric_catalog`).
@@ -120,3 +120,8 @@ Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()
 - (c) Lưu cả hai, `core` ưu tiên Steam, so sánh trong `source_status`.
 - (d) Dùng `IStoreBrowseService/GetItems` (`summary_filtered.review_count` + `percent_positive`, lô 100 game/request, khớp trang store), suy ra positive ≈ count × percent/100. Nhược điểm: positive/negative chỉ là ước tính từ % làm tròn → test `positive + negative = total` phải đổi cách hiểu.
 - (e) Kết hợp: tổng từ GetItems (d), còn `GetAppReviews` (`languages[0]=all`) cho positive/negative chính xác ở các game không bị lệch.
+
+**Đã chọn (e).** Cho Phiên 2:
+- Collector `steam_reviews` gọi 2 endpoint, lưu raw riêng: `GetItems` (lô 100 game, `include_reviews=true`) → `endpoint=store_items`; `GetAppReviews` (`languages[0]=all`, `num_per_page=0`, `filter=all`, `review_type=all`, `purchase_type=all`) → `endpoint=app_reviews`.
+- `core.fact_review_snapshot`: `total_reviews`, `review_score`, % tích cực lấy từ `GetItems`; `total_positive`, `total_negative` từ `GetAppReviews`.
+- Test `positive + negative = total` áp cho số từ `GetAppReviews`; so với tổng `GetItems` chỉ cảnh báo (warn) khi lệch > 5% (vd. Dota 2, CS2), ghi vào `source_status`.

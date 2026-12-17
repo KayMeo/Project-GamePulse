@@ -53,7 +53,7 @@ S3_BUCKET=                 # dùng khi RAW_STORAGE=s3
 |---|---|---|
 | Steam Web API | `ISteamUserStats/GetNumberOfCurrentPlayers/v1?appid=` | Cần key; 100.000 lần gọi/ngày `[XM]`; chỉ giá trị hiện tại, không có lịch sử |
 | Steam Store | `store.steampowered.com/api/appdetails?appids=<1 appid>&cc=us` | Không có tài liệu chính thức; ~200 request / 5 phút / IP `[CĐ]`; có trường `type`, `price_overview`, `genres`, `platforms`, `release_date`, `metacritic` `[GĐ]` |
-| Steam Reviews | `IUserReviewsService/GetAppReviews/v1` | Thay cho `/appreviews` đã deprecated `[XM]`; trang đầu có `review_score`, `review_score_desc`, `total_positive`, `total_negative`, `total_reviews`; giới hạn thực tế chưa rõ `[GĐ]` |
+| Steam Reviews | `IUserReviewsService/GetAppReviews/v1` + `IStoreBrowseService/GetItems/v1` | **D-040 (chốt 17/12/2026, phương án e):** tổng review + % tích cực + `review_score` lấy từ `GetItems` (`reviews.summary_filtered`, 100 game/request, khớp trang store); số `total_positive` / `total_negative` chính xác lấy từ `GetAppReviews` với **`languages[0]=all`** (`language=all` bị bỏ qua). `GetAppReviews` lệch nặng với vài game Valve (Dota 2, CS2) → không dùng làm tổng. `/appreviews` cũ đã chết `[XM – spike 17/12/2026]` |
 | IsThereAnyDeal | Lookup `POST /lookup/id/shop/61/v1` (không cần key); giá `POST /games/prices/v3` (≤200 id); lịch sử `GET /games/history/v2` (mặc định 3 tháng, dùng `since`) | Key qua header `ITAD-API-Key`; 1.000 request / 5 phút, vượt → 429 + `Retry-After`; Steam = shop 61; tiền có `amountInt` `[XM – OpenAPI v2.11.0, 17/12/2026]`. Điều khoản: ghi nguồn ITAD, không sửa số liệu, dùng ngoài mục đích cá nhân nên xin phép qua api@isthereanydeal.com |
 | IGDB | `api.igdb.com/v4` (Twitch OAuth client credentials) | 4 request/giây, 8 request đồng thời, 500 kết quả/request `[CĐ]`; `external_games` ánh xạ Steam appid, `aggregated_rating` `[GĐ]` |
 | SteamSpy | `steamspy.com/api.php?request=appdetails&appid=` / `request=all&page=N` | Không cần key; 1 request/giây (appdetails), 1 request/phút (all) `[CĐ]`; số người sở hữu là **ước tính dạng khoảng** |
@@ -85,7 +85,7 @@ Mỗi dòng: `{request_key, params, http_status, fetched_at, payload}`.
 ### Chọn 1.000 game (D-019)
 - ~800 game có **tổng review cao nhất** + ~200 game **phát hành trong 12 tháng gần nhất** có tổng review ≥ ngưỡng (vd. 500, chốt sau khi xem dữ liệu).
 - Chỉ lấy `type = game` (bỏ DLC, demo, soundtrack, tool).
-- Gợi ý nguồn ứng viên: SteamSpy `request=all` (có số review tích cực/tiêu cực) để xếp hạng sơ bộ; Steam appdetails để xác nhận `type` và ngày phát hành. Giới hạn: tổng thời gian chạy 1 lần ≤ 2 giờ.
+- Nguồn ứng viên (đã làm ở Phiên 1): Steam `IStoreService/GetAppList` + `IStoreBrowseService/GetItems` (`type`, ngày phát hành, tổng review) thay cho SteamSpy `request=all` + appdetails. Giới hạn: tổng thời gian chạy 1 lần ≤ 2 giờ. Kết quả và ngưỡng thực tế: `docs/spike-results.md`.
 - Kết quả ghi vào `dbt/seeds/tracked_games.csv` (`steam_appid,name,tracking_group,tracked_since`) và **commit vào git**. Danh sách cố định từ đó.
 
 ## 4. Thông số dbt (đã chốt)
@@ -105,7 +105,7 @@ Mỗi dòng: `{request_key, params, http_status, fetched_at, payload}`.
 
 **Chỉ số:** công thức trong `dbt/seeds/metric_catalog.csv`. Wilson score z = 1,96. Một game tính đầy đủ vào **mọi** thể loại (D-039). Chỉ số cần 14 ngày mà chưa đủ → `NULL`.
 
-**Test bắt buộc:** unique / not_null / relationships; giá ≥ 0; discount 0–100; người chơi ≥ 0; positive + negative = total; SCD2 đúng 1 dòng current, không chồng lấn, `valid_from < valid_to`; freshness (người chơi 3 giờ, giá/review 36 giờ).
+**Test bắt buộc:** unique / not_null / relationships; giá ≥ 0; discount 0–100; người chơi ≥ 0; positive + negative = total (áp cho số từ `GetAppReviews`; tổng từ `GetItems` được lệch, chỉ cảnh báo khi lệch > 5%); SCD2 đúng 1 dòng current, không chồng lấn, `valid_from < valid_to`; freshness (người chơi 3 giờ, giá/review 36 giờ).
 
 **Lưu ý:** thêm macro `generate_schema_name` để dbt dùng đúng tên schema `core`, `marts` (không ghép `staging_core`).
 
