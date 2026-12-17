@@ -54,7 +54,7 @@ S3_BUCKET=                 # dùng khi RAW_STORAGE=s3
 | Steam Web API | `ISteamUserStats/GetNumberOfCurrentPlayers/v1?appid=` | Cần key; 100.000 lần gọi/ngày `[XM]`; chỉ giá trị hiện tại, không có lịch sử |
 | Steam Store | `store.steampowered.com/api/appdetails?appids=<1 appid>&cc=us` | Không có tài liệu chính thức; ~200 request / 5 phút / IP `[CĐ]`; có trường `type`, `price_overview`, `genres`, `platforms`, `release_date`, `metacritic` `[GĐ]` |
 | Steam Reviews | `IUserReviewsService/GetAppReviews/v1` | Thay cho `/appreviews` đã deprecated `[XM]`; trang đầu có `review_score`, `review_score_desc`, `total_positive`, `total_negative`, `total_reviews`; giới hạn thực tế chưa rõ `[GĐ]` |
-| IsThereAnyDeal | `api.isthereanydeal.com` – lookup theo Steam appid, giá hiện tại, **log lịch sử giá** (lọc `country`, `shops`, `since`), giá thấp nhất | Key qua header `ITAD-API-Key`; 1.000 request / 5 phút, vượt → 429 + `Retry-After` `[XM]`; Steam = shop 61 `[XM]`; có Epic/GOG `[GĐ]` |
+| IsThereAnyDeal | Lookup `POST /lookup/id/shop/61/v1` (không cần key); giá `POST /games/prices/v3` (≤200 id); lịch sử `GET /games/history/v2` (mặc định 3 tháng, dùng `since`) | Key qua header `ITAD-API-Key`; 1.000 request / 5 phút, vượt → 429 + `Retry-After`; Steam = shop 61; tiền có `amountInt` `[XM – OpenAPI v2.11.0, 17/12/2026]`. Điều khoản: ghi nguồn ITAD, không sửa số liệu, dùng ngoài mục đích cá nhân nên xin phép qua api@isthereanydeal.com |
 | IGDB | `api.igdb.com/v4` (Twitch OAuth client credentials) | 4 request/giây, 8 request đồng thời, 500 kết quả/request `[CĐ]`; `external_games` ánh xạ Steam appid, `aggregated_rating` `[GĐ]` |
 | SteamSpy | `steamspy.com/api.php?request=appdetails&appid=` / `request=all&page=N` | Không cần key; 1 request/giây (appdetails), 1 request/phút (all) `[CĐ]`; số người sở hữu là **ước tính dạng khoảng** |
 
@@ -132,8 +132,8 @@ Mỗi phiên: **mở phiên mới**, dán đúng câu lệnh ở dưới. Không
 
 ### Phiên 0 – Chuẩn bị (bạn tự làm, không tốn token)
 - Cài Docker Desktop, Python 3.12, Node LTS, Git. Làm trên nhánh `feature/data` (tạo từ `origin/integration`); mọi lệnh chạy trong thư mục lồng `Project-GamePulse/`.
-- `cp .env.example .env`; `docker compose -f docker-compose.dev.yml up -d`.
-- Đăng ký key: Steam Web API, ITAD (xác minh email), Twitch Developer (cho IGDB). Điền vào `.env`.
+- `copy .env.example .env` rồi điền key. Máy Data: Postgres 18 cài trực tiếp, tạo database `gamepulse` và chạy `infra/db/01..06` bằng psql (lệnh trong `CLAUDE.md`). Máy có Docker: `docker compose -f docker-compose.dev.yml up -d`.
+- Key: Steam Web API, ITAD (xác minh email) – bắt buộc. Twitch (IGDB) – tuỳ chọn, cần bật 2FA tài khoản Twitch; chưa có thì IGDB tự bỏ qua.
 
 ### Phiên 1 – Spike + collector người chơi chạy liên tục (ưu tiên cao nhất)
 **Xong khi:**

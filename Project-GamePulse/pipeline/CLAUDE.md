@@ -12,3 +12,17 @@
 - Test bằng response mẫu trong `tests/fixtures/`, không gọi API thật trong test.
 - Danh sách game: đọc `admin.tracked_game WHERE is_active`; bảng rỗng thì dùng `dbt/seeds/tracked_games.csv`. Pipeline **chỉ đọc** bảng này.
 - Retry: worker nhận `admin.retry_request` theo đúng SQL trong `services/admin/DB_CONTRACT.md`; chỉ được cập nhật `status`, `started_at`, `finished_at`, `new_run_id`, `message`.
+
+## Môi trường máy Data
+- Windows + PowerShell, Postgres 18 cài trực tiếp (không Docker). Venv ở `pipeline/.venv`.
+- Scheduler (APScheduler) chạy bằng một lệnh, ví dụ `python -m gamepulse_pipeline.scheduler`; ghi rõ lệnh này vào `pipeline/README.md`.
+- Thiếu key nguồn nào (vd. Twitch/IGDB) → bỏ qua nguồn đó, ghi cảnh báo, các nguồn khác vẫn chạy.
+
+## IsThereAnyDeal (đã kiểm tra với OpenAPI chính thức v2.11.0)
+- Base URL `https://api.isthereanydeal.com`; key qua header `ITAD-API-Key`.
+- Giới hạn 1.000 request / 5 phút (tài khoản đã xác minh email); vượt → `429` + `Retry-After`. Cache, không gọi lặp.
+- Map Steam appid → ITAD game id (uuid): `POST /lookup/id/shop/61/v1`, body `["app/<appid>", ...]` → `{ "app/<appid>": uuid | null }`. Không cần key. Lưu kết quả map, chỉ tra lại game mới.
+- Giá hiện tại: `POST /games/prices/v3?country=US&shops=61`, body tối đa **200** id → mỗi game có `historyLow{all,y1,m3}` và `deals[]` (`price`, `regular`, `cut`, `timestamp`, `url`).
+- Lịch sử giá: `GET /games/history/v2?id=<uuid>&country=US&shops=61&since=<ISO datetime>`. **Mặc định chỉ trả 3 tháng gần nhất** → lần đầu truyền `since` xa (vd. 2 năm), các lần sau truyền mốc lần chạy trước. 1 game / request.
+- Tiền: dùng `amountInt` (cent) + `currency` để tránh lỗi số thực; `deal` có thể `null`.
+- Steam = shop **61**. Không sửa số liệu giá (điều khoản ITAD).

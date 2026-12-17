@@ -5,7 +5,22 @@
 
 ## Trạng thái hiện tại: local-first
 
-AWS chưa dựng. Pipeline chạy trên máy local: Postgres trong Docker, bản gốc lưu ở `data/raw/` (`RAW_STORAGE=local`), lập lịch bằng scheduler đơn giản. Code phải chuyển sang S3/RDS chỉ bằng biến môi trường, không sửa code.
+AWS chưa dựng. Pipeline chạy trên máy local, bản gốc lưu ở `data/raw/` (`RAW_STORAGE=local`), lập lịch bằng scheduler đơn giản (APScheduler). Code phải chuyển sang S3/RDS chỉ bằng biến môi trường, không sửa code.
+
+**Máy phần Data (Windows, PowerShell):**
+- **Không dùng Docker** (máy thiếu dung lượng). PostgreSQL 18 cài trực tiếp, port 5432, user `postgres` / `postgres_local`.
+- Database `gamepulse` đã tạo; schema dựng bằng cách chạy lần lượt `infra/db/01..06*.sql` bằng `psql` (xem Lệnh thường dùng). Không gọi `docker compose`.
+- `psql` không nằm trong PATH: đường dẫn do người dùng cung cấp trong prompt; hỏi nếu chưa có.
+- Python dùng môi trường ảo `pipeline/.venv`. Đường dẫn trong code dùng `pathlib`, không viết cứng `/` hay `\\`.
+- **Không đọc, in hay commit `.env`.** Chỉ nạp bằng python-dotenv. Thiếu key nào thì báo tên biến, không hỏi giá trị.
+- Key hiện có: Steam, ITAD. **Chưa có Twitch/IGDB** → collector IGDB phải tự bỏ qua khi thiếu key (ghi log cảnh báo, không lỗi).
+
+## Quy trình Git
+
+- Repo dùng cấu trúc lồng: mọi thứ nằm trong thư mục `Project-GamePulse/`. **Không di chuyển/đổi cấu trúc.**
+- Nhánh: `main` (ổn định) ← `integration` (gộp của team) ← nhánh tính năng. Phần Data làm trên **`feature/data`**.
+- Chỉ push lên `feature/data`; gộp vào `integration` qua Pull Request. **Không push thẳng `main` hay `integration`.**
+- Commit nhỏ, mô tả theo Conventional Commits (`feat(pipeline): ...`, `docs(data): ...`).
 
 ## Dự án
 
@@ -14,7 +29,7 @@ AWS chưa dựng. Pipeline chạy trên máy local: Postgres trong Docker, bản
 
 - Pipeline: Python 3.12, httpx, Prefect, boto3 (S3), psycopg
 - Biến đổi: dbt-core + dbt-postgres
-- Database: PostgreSQL 16 (RDS prod, Docker local)
+- Database: PostgreSQL 16 (RDS prod, Docker local của team); máy Data dùng PostgreSQL 18 cài trực tiếp. SQL phải chạy được trên cả 16 và 18.
 - Backend: Node.js LTS + TypeScript + **Express**; DB qua **Kysely** (+ kysely-codegen); validate + OpenAPI bằng **zod**; log bằng **pino**
 - Frontend: **Vue 3** + Vite + TypeScript + Vue Router + Pinia + ECharts (`vue-echarts`)
 - Gateway: Caddy. Hạ tầng: 1 EC2 + RDS + S3 (us-east-1), Docker Compose
@@ -32,6 +47,7 @@ AWS chưa dựng. Pipeline chạy trên máy local: Postgres trong Docker, bản
 8. Không ghi 0 hay nội suy khi thiếu dữ liệu người chơi; thiếu thì không có dòng.
 9. Chỉ số cần N ngày dữ liệu mà chưa đủ → trả `null` + `insufficientData: true`.
 10. **Không chi tiền thật**, không dùng API/dịch vụ trả phí. Không commit secret.
+11. **Điều khoản ITAD:** không sửa số liệu giá lấy từ ITAD; giao diện phải ghi nguồn "Price data by IsThereAnyDeal" (có link) ở nơi hiển thị giá.
 
 ## Quy ước API
 
@@ -53,8 +69,14 @@ Tiếng Anh. Mỗi trang xử lý đủ loading / có dữ liệu / rỗng / l�
 
 ## Lệnh thường dùng
 
+```powershell
+# Máy Data (Windows, Postgres 18 cài trực tiếp) – dựng lại schema:
+$env:PGPASSWORD="postgres_local"; $psql="<đường dẫn>\18\bin\psql.exe"
+Get-ChildItem infra\db\0*.sql | Sort-Object Name | ForEach-Object { & $psql -U postgres -d gamepulse -v ON_ERROR_STOP=1 -f $_.FullName }
+```
+
 ```bash
-docker compose -f docker-compose.dev.yml up -d     # database local
+docker compose -f docker-compose.dev.yml up -d     # database local (máy có Docker)
 npm run dev -w services/catalog                    # chạy catalog-service
 npm run dev -w services/analytics                  # chạy analytics-service
 npm run dev -w frontend                            # chạy frontend
