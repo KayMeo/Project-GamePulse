@@ -41,7 +41,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
 | Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
-| Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | (commit kế tiếp) |
+| Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | `dde82d3` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
