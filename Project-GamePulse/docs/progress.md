@@ -40,7 +40,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | analytics-service 7 endpoint, `openapi.json`, Dockerfile, 25 test | `7a17213` |
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
-| Mục "Ghi tiến độ" trong CLAUDE.md + file này | (commit này) |
+| Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
 ## Việc đang làm dở
 
