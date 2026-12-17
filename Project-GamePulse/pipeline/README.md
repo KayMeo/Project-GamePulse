@@ -1,40 +1,72 @@
 # pipeline (Data)
 
-Thu thập dữ liệu từ Steam, IsThereAnyDeal, IGDB, SteamSpy → S3 (raw) → `raw.api_response` → dbt. Điều phối bằng Prefect.
+Thu thập dữ liệu từ Steam, IsThereAnyDeal, IGDB, SteamSpy → bản gốc (local `data/raw/` hoặc S3) → `raw.api_response` → dbt.
+Hiện chạy **local-first** bằng scheduler APScheduler; sau này điều phối bằng Prefect trên EC2.
 
-## Cài đặt
+## Cài đặt (Windows, PowerShell)
 
-```bash
+```powershell
 cd pipeline
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,dbt]"
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
+
+Biến môi trường đọc từ `.env` ở thư mục gốc (`Project-GamePulse/.env`): `DATABASE_URL_PIPELINE`, `STEAM_API_KEY`, `ITAD_API_KEY`, `RAW_STORAGE`, `LOCAL_RAW_DIR`, `S3_BUCKET`, `TWITCH_CLIENT_ID`/`TWITCH_CLIENT_SECRET` (tuỳ chọn, thiếu thì IGDB bỏ qua).
+
+## Lệnh
+
+```powershell
+# Scheduler chạy liên tục: người chơi mỗi giờ phút 05 (UTC). Log: pipeline/logs/scheduler.log
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.scheduler
+
+# Như trên, nhưng chạy 1 vòng ngay khi khởi động
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.scheduler --run-now
+
+# Chạy job người chơi 1 lần (thử với 5 game: --limit 5)
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.ingest_players
+
+# Chọn lại danh sách ~1.000 game → dbt/seeds/tracked_games.csv (chạy tay, 1 lần)
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.bootstrap_tracked_games
+
+# Unit test (không gọi API thật)
+.\.venv\Scripts\python.exe -m pytest
+
+# Spike: gọi thử mọi endpoint với 5 game, ghi tests/fixtures/
+.\.venv\Scripts\python.exe scripts\spike.py
+```
+
+Máy phải bật và scheduler phải chạy thì mới có dữ liệu người chơi (lịch sử không lấy lại được). Có thể để scheduler chạy trong một cửa sổ PowerShell riêng hoặc tạo Task Scheduler của Windows gọi lệnh trên khi đăng nhập.
 
 ## Cấu trúc `src/gamepulse_pipeline/`
 
-| Thư mục | Vai trò |
+| File / thư mục | Vai trò |
 |---|---|
-| `collectors/` | `base.py` (HTTP client: timeout, retry + backoff, rate limiter, tôn trọng `Retry-After`), `steam_players.py`, `steam_store.py`, `steam_reviews.py`, `itad.py`, `igdb.py`, `steamspy.py` |
-| `storage/` | `s3_writer.py` (NDJSON gzip theo quy ước key), `raw_loader.py` (S3 → `raw.api_response`, hỗ trợ replay) |
-| `ops/` | `run_tracker.py` (ghi `ops.pipeline_run`) |
-| `flows/` | Flow Prefect – chỉ gọi các hàm ở trên |
-| `config/` | `sources.yaml` – rate limit, lịch chạy, ngưỡng lỗi |
+| `settings.py` | Đọc `.env` + `config/sources.yaml` |
+| `collectors/base.py` | HTTP client chung: rate limiter theo nguồn, retry 5 lần + backoff/jitter (lỗi mạng, 429, 5xx), tôn trọng `Retry-After`, không retry 4xx khác, xoá key khỏi URL |
+| `collectors/clients.py` | Tạo client cho từng nguồn |
+| `collectors/steam_players.py` | Người chơi hiện tại; lỗi → bỏ qua game (không ghi 0) |
+| `storage/__init__.py` | Lưu NDJSON gzip local/S3, cùng key |
+| `storage/raw_loader.py` | Nạp file vào `raw.api_response` (idempotent) |
+| `ops/run_tracker.py` | Ghi `ops.pipeline_run`; > 10% lỗi → `failed` |
+| `tracked_games.py` | Danh sách game: `admin.tracked_game WHERE is_active`, rỗng thì seed CSV |
+| `flows/ingest_players.py` | Job người chơi |
+| `flows/bootstrap_tracked_games.py` | Chọn game (D-019) |
+| `scheduler.py` | APScheduler |
 
-## Quy ước S3
+## Quy ước key bản gốc
 
 ```
-s3://<bucket>/raw/source=<nguồn>/endpoint=<endpoint>/dt=YYYY-MM-DD/run_id=<uuid>/part-0001.ndjson.gz
-s3://<bucket>/dumps/dt=YYYY-MM-DD/core_marts.dump
+raw/source=<nguồn>/endpoint=<endpoint>/dt=YYYY-MM-DD/run_id=<uuid>/part-0001.ndjson.gz
 ```
+
+Local: `data/raw/source=...` (`LOCAL_RAW_DIR=./data/raw`). S3: `s3://<bucket>/raw/source=...`. Mỗi dòng: `{request_key, params, http_status, fetched_at, payload}`.
 
 ## Lịch chạy (UTC)
 
-| Flow | Lịch |
-|---|---|
-| `ingest_players_hourly` | Mỗi giờ, phút 05 |
-| `transform_hourly` (dbt tag:hourly) | Mỗi giờ, phút 20 |
-| `daily_pipeline` (store → reviews → ITAD → dbt build → dump) | 01:00 |
-| `ingest_igdb_weekly`, `ingest_steamspy_weekly` | Chủ nhật 03:00, 04:00 |
-| `bootstrap_tracked_games`, `backfill_itad_history` | Chạy tay 1 lần |
-
-Chi tiết: `docs/kien-truc-he-thong.md` mục 11 và tài liệu Bước 7 trong project.
+| Job | Lịch | Trạng thái |
+|---|---|---|
+| `ingest_players_hourly` | Mỗi giờ, phút 05 | ✅ Phiên 1 |
+| `transform_hourly` (dbt tag:hourly) | Mỗi giờ, phút 20 | Phiên 2–3 |
+| `daily_pipeline` (store → reviews → ITAD → dbt build) | 01:00 | Phiên 2 |
+| `ingest_igdb_weekly`, `ingest_steamspy_weekly` | Chủ nhật | Phiên 4 |
+| `bootstrap_tracked_games`, `backfill_itad_history` | Chạy tay 1 lần | bootstrap ✅ |
