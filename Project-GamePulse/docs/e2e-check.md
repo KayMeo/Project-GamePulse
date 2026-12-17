@@ -175,7 +175,7 @@ Khởi động bằng `tsx src/server.ts` (cổng 3001), gọi thử, sau đó t
 | 6 | `marts.game_daily_price` 637.062 dòng / 75 MB cho 1.000 game (2 năm × mỗi ngày) | Data | Nhỏ (hiện tại) | Theo dõi; nếu lớn dần có thể giới hạn khoảng ngày hoặc dựng incremental |
 | 7 | Một số lần chạy cũ có `finished_at` sai (trước `06eb450`) | Data | Thông tin | Đã sửa; dữ liệu lịch sử giữ nguyên |
 | 8 | analytics-service chưa có trong CI/compose/deploy | App (patch ở `docs/handoff/`) | Thông tin | Bên App áp dụng `analytics-ci.patch` |
-| 9 | Giá Steam appdetails và deal ITAD khác nhau ở một số game (12/808 cùng ngày), vd. HITMAN World of Assassination: Steam 29,99, ITAD 69,99, nhiều khả năng là 2 gói khác nhau. Quan sát Steam mới nhất trở thành giá hiện tại trong SCD2 | Data (`int_price_observations`) | Trung bình | Cần quyết định: ưu tiên ITAD cho game có map ITAD (chỉ dùng Steam khi ITAD không có giá), hay giữ như hiện tại |
+| 9 | ~~Giá Steam appdetails và deal ITAD khác nhau ở một số game~~ (vd. HITMAN: Steam 29,99, ITAD 69,99 – 2 gói khác nhau). **Đã sửa** (quyết định người dùng): ưu tiên ITAD; Steam appdetails chỉ dùng cho game không có giá ITAD (24 game). Thêm: 2 game có 2 deal Steam trong 1 lần lấy (gói thường + bundle, vd. For The King) → chọn deal có giá gốc thấp nhất để kết quả cố định. Sau sửa: 965/965 game có giá ITAD khớp ITAD | Data | Đã xử lý | – |
 | 10 | Lịch sử giá chỉ backfill 2 năm nên giá thấp nhất có thể cao hơn của ITAD (vd. Age of Empires III DE: 27,99 so với `storeLow` Steam 14,99) | Data | Nhỏ | Chấp nhận (M-G02 ghi "across available history") hoặc backfill xa hơn |
 
 Không có lỗi chặn: không model/test dbt nào fail, không endpoint nào lỗi 5xx, không lần chạy pipeline nào kẹt.
@@ -185,5 +185,5 @@ Không có lỗi chặn: không model/test dbt nào fail, không endpoint nào l
 **Sẵn sàng mở PR** `feature/data` → `integration`.
 
 - Pipeline, dbt (0 fail), analytics-service (7/7 endpoint) chạy đúng với dữ liệu thật; catalog của App đọc được `core` + `marts` do dbt tạo.
-- Vấn đề #1, #3, #6, #10 nhỏ, có thể sửa ở PR sau. #2 đã sửa (`dbt build` lại phần bị ảnh hưởng: 47/47 pass). #9 cần quyết định nguồn ưu tiên cho giá hiện tại; không ảnh hưởng hợp đồng cột nên không chặn PR.
+- Vấn đề #1, #3, #6, #10 nhỏ, có thể sửa ở PR sau. #2 và #9 đã sửa theo quyết định người dùng (`dbt build` lại phần bị ảnh hưởng: 47/47 và 65/65 pass).
 - Vấn đề #4, #5, #8 thuộc phần App, nằm ngoài PR này; nên báo cho App.

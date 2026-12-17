@@ -9,7 +9,7 @@ models:
   - name: int_game_source_matching
     description: Ghép game với nguồn ngoài (manual → ITAD lookup).
   - name: int_price_observations
-    description: Mọi lần quan sát giá (ITAD history/current + Steam appdetails), đầu vào SCD2.
+    description: Mọi lần quan sát giá, đầu vào SCD2. Ưu tiên ITAD; Steam appdetails chỉ cho game không có giá ITAD.
     columns:
       - name: price
         data_tests:
