@@ -15,6 +15,12 @@ AWS chưa dựng. Pipeline chạy trên máy local, bản gốc lưu ở `data/r
 - **Không đọc, in hay commit `.env`.** Chỉ nạp bằng python-dotenv. Thiếu key nào thì báo tên biến, không hỏi giá trị.
 - Key hiện có: Steam, ITAD. **Chưa có Twitch/IGDB** → collector IGDB phải tự bỏ qua khi thiếu key (ghi log cảnh báo, không lỗi).
 
+## Ghi tiến độ
+
+- Luôn duy trì `docs/progress.md` gồm: phiên hiện tại, việc đã xong (kèm commit hash), việc đang làm dở, quyết định người dùng đã trả lời, lỗi/vấn đề còn mở.
+- Cập nhật file này sau mỗi bước xong và trước khi dừng.
+- Khi bắt đầu hoặc sau khi context bị compact: đọc `docs/progress.md` trước khi làm tiếp.
+
 ## Quy trình Git
 
 - Repo dùng cấu trúc lồng: mọi thứ nằm trong thư mục `Project-GamePulse/`. **Không di chuyển/đổi cấu trúc.**
