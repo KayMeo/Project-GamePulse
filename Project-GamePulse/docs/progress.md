@@ -42,7 +42,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
 | Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
 | Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | `dde82d3` |
-| Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | (commit kế tiếp) |
+| Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | `517dacb` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
