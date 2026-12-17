@@ -21,11 +21,12 @@ import argparse
 import csv
 import json
 import logging
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from gamepulse_pipeline import db
 from gamepulse_pipeline.collectors import clients
@@ -52,7 +53,7 @@ WHERE source = 'steam_web_api' AND endpoint = 'store_items' AND http_status = 20
 
 
 def cached_store_items(conn, day: date) -> Iterable[tuple[list[int], list[dict[str, Any]]]]:
-    start = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+    start = datetime(day.year, day.month, day.day, tzinfo=UTC)
     with conn.cursor() as cur:
         cur.execute(SQL_CACHED_ITEMS, (start,))
         for appid_list, items in cur:
@@ -84,7 +85,7 @@ def parse_store_item(item: dict[str, Any], today: date) -> Candidate | None:
     if release.get("is_coming_soon"):
         return None
     ts = release.get("steam_release_date")
-    rdate = datetime.fromtimestamp(ts, tz=timezone.utc).date() if ts else None
+    rdate = datetime.fromtimestamp(ts, tz=UTC).date() if ts else None
     if rdate and rdate > today:
         return None
     summary = (item.get("reviews") or {}).get("summary_filtered") or {}
@@ -123,7 +124,7 @@ def run(output: Path = SEED_TRACKED_GAMES, top_n: int = TOP_N, new_n: int = NEW_
     settings = get_settings()
     settings.require("STEAM_API_KEY")
     storage = get_storage(settings)
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
 
     with db.connect() as conn:
         tracker = RunTracker(conn, "bootstrap_tracked_games", "steam",

@@ -17,8 +17,8 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any
+from datetime import UTC, datetime
+from typing import Any, Self
 
 import httpx
 
@@ -106,8 +106,8 @@ def parse_retry_after(value: str | None, now: datetime | None = None) -> float |
     except (TypeError, ValueError):
         return None
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    now = now or datetime.now(timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
+    now = now or datetime.now(UTC)
     return max(0.0, (dt - now).total_seconds())
 
 
@@ -170,7 +170,7 @@ class HttpClient:
             follow_redirects=True,
         )
 
-    def __enter__(self) -> HttpClient:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -190,7 +190,7 @@ class HttpClient:
         while attempt < self.max_attempts:
             attempt += 1
             self.limiter.acquire()
-            fetched_at = datetime.now(timezone.utc)
+            fetched_at = datetime.now(UTC)
             try:
                 response = self._client.request(method, url, **kwargs)
             except httpx.TransportError as exc:   # lỗi mạng / timeout

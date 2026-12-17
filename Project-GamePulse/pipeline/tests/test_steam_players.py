@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+from datetime import UTC
 from pathlib import Path
 
 import httpx
@@ -54,12 +55,12 @@ def test_collect_keeps_only_valid_and_never_writes_zero():
 
 
 def test_validate_rejects_result_not_1():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from gamepulse_pipeline.collectors.base import FetchResult
 
     res = FetchResult(url="u", status=200, payload={"response": {"result": 42}},
-                      fetched_at=datetime.now(timezone.utc), attempts=1)
+                      fetched_at=datetime.now(UTC), attempts=1)
     assert steam_players.validate(res) == "result=42"
     res.payload = {"response": {"result": 1, "player_count": -1}}
     assert "player_count" in steam_players.validate(res)

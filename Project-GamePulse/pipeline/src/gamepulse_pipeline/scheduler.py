@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import logging
 import logging.handlers
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -45,8 +45,8 @@ def players_job() -> None:
 
 
 def build_scheduler() -> BlockingScheduler:
-    sched = BlockingScheduler(timezone=timezone.utc)
-    sched.add_job(players_job, CronTrigger(minute=5, timezone=timezone.utc),
+    sched = BlockingScheduler(timezone=UTC)
+    sched.add_job(players_job, CronTrigger(minute=5, timezone=UTC),
                   id="ingest_players_hourly", max_instances=1, coalesce=True,
                   misfire_grace_time=15 * 60)
     return sched
@@ -60,7 +60,7 @@ def main() -> None:
     sched = build_scheduler()
     if args.run_now:
         sched.add_job(players_job, id="ingest_players_now",
-                      next_run_time=datetime.now(timezone.utc))
+                      next_run_time=datetime.now(UTC))
     log.info("Scheduler khởi động: ingest_players_hourly mỗi giờ phút 05 (UTC). Ctrl+C để dừng.")
     try:
         sched.start()

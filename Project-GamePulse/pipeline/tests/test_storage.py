@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID
@@ -26,7 +26,7 @@ RUN = UUID("11111111-2222-3333-4444-555555555555")
 
 def rec(key="730", payload=None) -> RawRecord:
     return RawRecord(request_key=key, params={"appid": int(key)}, http_status=200,
-                     fetched_at=datetime(2026, 12, 17, 5, 5, tzinfo=timezone.utc),
+                     fetched_at=datetime(2026, 12, 17, 5, 5, tzinfo=UTC),
                      payload=payload if payload is not None else {"response": {"player_count": 1}})
 
 
@@ -116,8 +116,8 @@ def test_s3_storage_same_keys_as_local(tmp_path: Path):
 
 
 def _settings(**kw):
-    base = dict(raw_storage="local", local_raw_dir=Path("data/raw"), s3_bucket=None,
-                aws_region="us-east-1")
+    base = {"raw_storage": "local", "local_raw_dir": Path("data/raw"), "s3_bucket": None,
+                "aws_region": "us-east-1"}
     base.update(kw)
     return SimpleNamespace(**base)
 

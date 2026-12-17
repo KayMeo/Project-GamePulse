@@ -11,7 +11,7 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 from uuid import UUID
@@ -30,7 +30,7 @@ class RawRecord:
             "request_key": self.request_key,
             "params": self.params,
             "http_status": self.http_status,
-            "fetched_at": self.fetched_at.astimezone(timezone.utc).isoformat(),
+            "fetched_at": self.fetched_at.astimezone(UTC).isoformat(),
             "payload": self.payload,
         }
 
@@ -82,7 +82,7 @@ class RawStorage(ABC):
 
     def write_records(self, source: str, endpoint: str, run_id: UUID | str,
                       records: list[RawRecord], dt: date | None = None, part: int = 1) -> str:
-        dt = dt or datetime.now(timezone.utc).date()
+        dt = dt or datetime.now(UTC).date()
         key = build_key(source, endpoint, dt, run_id, part)
         self.put(key, encode_records(records))
         return key

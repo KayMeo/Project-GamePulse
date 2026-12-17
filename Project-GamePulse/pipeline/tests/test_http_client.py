@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from email.utils import format_datetime
 
 import httpx
@@ -129,7 +129,7 @@ def test_retry_after_is_capped():
 
 
 def test_parse_retry_after_http_date():
-    now = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
     value = format_datetime(now + timedelta(seconds=42), usegmt=True)
     assert parse_retry_after(value, now=now) == pytest.approx(42)
     assert parse_retry_after("garbage") is None

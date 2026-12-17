@@ -10,8 +10,7 @@ import json
 import logging
 import sys
 import time
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from gamepulse_pipeline.collectors import clients
@@ -118,7 +117,7 @@ def main() -> int:
         r_all = c.post("/games/prices/v3", params={"country": "US", "shops": 61,
                                                    "deals": "false"}, json=ids[:1])
         save("itad_prices_param_probe", r_all, note="thử thêm deals=false")
-        since = (datetime.now(timezone.utc) - timedelta(days=730)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        since = (datetime.now(UTC) - timedelta(days=730)).strftime("%Y-%m-%dT%H:%M:%SZ")
         lookup = json.loads((FIX / "itad_lookup.json").read_text(encoding="utf-8"))["payload"]
         for app in APPIDS:
             gid = (lookup or {}).get(f"app/{app}")

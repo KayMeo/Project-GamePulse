@@ -49,34 +49,33 @@ def _strip_nul(value):
 def load_key(conn: psycopg.Connection, storage: RawStorage, key: str) -> int:
     """Nạp 1 file. Trả số dòng đã thêm (0 nếu đã nạp trước đó)."""
     meta = parse_key(key)
-    with conn.transaction():
-        with conn.cursor() as cur:
-            # khoá theo key để 2 tiến trình không nạp trùng
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (key,))
-            records = storage.read_records(key)
-            if not records:
-                return 0
-            # Dùng index ix_raw_lookup (source, endpoint, request_key, fetched_at):
-            # file đã nạp ⇔ bản ghi đầu tiên của nó đã có với đúng s3_key.
-            first = records[0]
-            cur.execute(
-                """SELECT 1 FROM raw.api_response
+    with conn.transaction(), conn.cursor() as cur:
+        # khoá theo key để 2 tiến trình không nạp trùng
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (key,))
+        records = storage.read_records(key)
+        if not records:
+            return 0
+        # Dùng index ix_raw_lookup (source, endpoint, request_key, fetched_at):
+        # file đã nạp ⇔ bản ghi đầu tiên của nó đã có với đúng s3_key.
+        first = records[0]
+        cur.execute(
+            """SELECT 1 FROM raw.api_response
                    WHERE source = %s AND endpoint = %s AND request_key = %s
                      AND fetched_at = %s AND s3_key = %s LIMIT 1""",
-                (meta["source"], meta["endpoint"], first.request_key, first.fetched_at, key),
-            )
-            if cur.fetchone():
-                log.info("Bỏ qua, đã nạp: %s", key)
-                return 0
-            rows = [
-                (meta["source"], meta["endpoint"], r.request_key,
-                 Jsonb(_strip_nul(r.params)) if r.params is not None else None,
-                 r.http_status,
-                 Jsonb(_strip_nul(r.payload)) if r.payload is not None else None,
-                 key, r.fetched_at, UUID(meta["run_id"]))
-                for r in records
-            ]
-            cur.executemany(INSERT_SQL, rows)
+            (meta["source"], meta["endpoint"], first.request_key, first.fetched_at, key),
+        )
+        if cur.fetchone():
+            log.info("Bỏ qua, đã nạp: %s", key)
+            return 0
+        rows = [
+            (meta["source"], meta["endpoint"], r.request_key,
+             Jsonb(_strip_nul(r.params)) if r.params is not None else None,
+             r.http_status,
+             Jsonb(_strip_nul(r.payload)) if r.payload is not None else None,
+             key, r.fetched_at, UUID(meta["run_id"]))
+            for r in records
+        ]
+        cur.executemany(INSERT_SQL, rows)
     return len(rows)
 
 
