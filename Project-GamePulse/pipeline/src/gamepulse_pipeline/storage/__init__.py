@@ -61,7 +61,8 @@ def encode_records(records: Iterable[RawRecord]) -> bytes:
 
 
 def decode_records(data: bytes) -> Iterator[RawRecord]:
-    for line in gzip.decompress(data).decode("utf-8").splitlines():
+    # Chỉ tách theo "\n": splitlines() còn tách ở  , \x85, \x1c... có thể nằm trong chuỗi JSON
+    for line in gzip.decompress(data).decode("utf-8").split("\n"):
         if line.strip():
             yield RawRecord.from_json(json.loads(line))
 

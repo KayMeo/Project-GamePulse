@@ -82,6 +82,26 @@
   - 5 request mất 4,3 s (khoảng cách 1 s), không bị chặn.
 - `request=all&page=N`: 1.000 app/trang, mỗi app có các trường như trên **trừ** `languages`, `genre`, `tags`. **Không có `type` và ngày phát hành** → phải xác nhận bằng appdetails khi chọn game. Giới hạn 1 request/phút `[CĐ]`: giữ nguyên.
 
+## 5b. Bổ sung: Steam `IStoreService/GetAppList` + `IStoreBrowseService/GetItems` (ngoài kế hoạch)
+
+Tìm thấy khi làm bước chọn game; đều là Steam Web API chính thức, dùng `STEAM_API_KEY`. Fixture: `steam_app_list.json`, `steam_store_items.json`.
+
+- `GET /IStoreService/GetAppList/v1/?include_games=true&include_dlc=false&include_software=false&max_results=50000&last_appid=<n>` → `{apps[{appid, name, last_modified, price_change_number}], have_more_results, last_appid}`. Lọc sẵn theo loại app; tối đa 50.000 app/trang.
+- `GET /IStoreBrowseService/GetItems/v1/?input_json={"ids":[{"appid":..}..],"context":{"language":"english","country_code":"US"},"data_request":{"include_release":true,"include_reviews":true}}` → `store_items[]`, **nhiều app trong 1 request** (đang dùng lô 100):
+  - `success` (1 = có, 15 = không tồn tại), `visible`, `name`, `type` (**0 = game, 4 = DLC, 6 = software**; Wallpaper Engine là 6), `is_free`.
+  - `release.steam_release_date` (unix time, UTC), có khi có `original_steam_release_date`.
+  - `reviews.summary_filtered{review_count, percent_positive, review_score, review_score_label}` – **khớp SteamSpy và tổng trên trang store** (Dota 2: 2.850.896; CS2: 10.031.080); `reviews.summary_language_specific` = số tiếng Anh (khớp trang store: Dota 2 850.066). Chỉ có `percent_positive` làm tròn, **không** có số positive/negative chính xác.
+- Dùng cho `bootstrap_tracked_games` thay cho SteamSpy `request=all` (≈ 90 trang × 1 phút) + appdetails từng game: cả bước chọn game chạy trong vài phút.
+
+### Kết quả chọn game (`dbt/seeds/tracked_games.csv`, 17/12/2026)
+
+- 208.380 app loại game → 162.123 ứng viên (game, còn trên store, đã phát hành, có review).
+- `top_reviews`: 800 game, ít nhất **27.729** review.
+- `new_release`: 1.505 game phát hành từ 17/12/2025 có ≥ 500 review → lấy 200 game nhiều review nhất, ít nhất **4.516** review. Ngưỡng 500 chỉ là sàn; thực tế cắt ở 4.516.
+- "Ngày phát hành" = `steam_release_date`. Game rời Early Access lấy ngày bản 1.0 (vd. GROUND BRANCH, H3VR) → được tính là game mới.
+- Loại thủ công: SteamVR (250820, Steam xếp `type = 0` nhưng là công cụ) – `EXCLUDE_APPIDS` trong flow.
+- **Giới hạn quan sát được:** `GetItems` chạy 8 luồng song song → HTTP 429 liên tục (không có `Retry-After`). Tuần tự (~2–3 s/lô 100 app) không bị chặn. 2.084 lô ≈ 100 phút nếu chạy từ đầu; flow dùng lại response đã có trong `raw.api_response` cùng ngày nên chạy lại chỉ gọi phần còn thiếu.
+
 ## 6. IGDB
 
 Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()` ghi cảnh báo và trả `False`; các nguồn khác vẫn chạy. Các điểm `[GĐ]` của IGDB để lại Phiên 4.
@@ -90,7 +110,7 @@ Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()
 
 1. Collector review phải dùng `languages[0]=all` (đây là sửa tham số, không đổi thiết kế).
 2. appdetails gọi 1 game / request (~1,5 s → 1.000 game ≈ 25 phút/ngày). Giá hằng ngày có thể dùng `filters=price_overview` với nhiều appid để giảm số request – để Phiên 2 cân nhắc.
-3. Chọn game dùng SteamSpy `positive + negative` để xếp hạng (khớp với Steam cho game thường), rồi appdetails để xác nhận `type` và ngày phát hành.
+3. Chọn game: dùng `GetAppList` + `GetItems` (mục 5b) thay cho SteamSpy `request=all` + appdetails như gợi ý ban đầu. Cùng quy tắc D-019; chỉ đổi nguồn ứng viên vì nhanh hơn nhiều và tổng review lấy thẳng từ Steam.
 
 ## Câu hỏi cần quyết định
 
@@ -98,3 +118,5 @@ Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()
 - (a) Dùng `GetAppReviews` với `languages[0]=all` và chấp nhận lệch ở vài game của Valve (ghi chú trong `metric_catalog`).
 - (b) Dùng SteamSpy `positive/negative` làm nguồn chính (khớp hơn với Dota 2, nhưng cập nhật chậm và là bên thứ ba).
 - (c) Lưu cả hai, `core` ưu tiên Steam, so sánh trong `source_status`.
+- (d) Dùng `IStoreBrowseService/GetItems` (`summary_filtered.review_count` + `percent_positive`, lô 100 game/request, khớp trang store), suy ra positive ≈ count × percent/100. Nhược điểm: positive/negative chỉ là ước tính từ % làm tròn → test `positive + negative = total` phải đổi cách hiểu.
+- (e) Kết hợp: tổng từ GetItems (d), còn `GetAppReviews` (`languages[0]=all`) cho positive/negative chính xác ở các game không bị lệch.

@@ -45,6 +45,13 @@ def test_encode_decode_roundtrip_unicode():
     assert [r.to_json() for r in back] == [r.to_json() for r in records]
 
 
+def test_roundtrip_unicode_line_separators():
+    # Tên game thật có thể chứa  , \x85, \x1c – không được làm vỡ NDJSON
+    weird = {"name": "A B C\x85D\x1cE\x1dF\x1eG\x0bH\x0cI\rJ"}
+    back = list(decode_records(encode_records([rec("1", weird), rec("2")])))
+    assert len(back) == 2 and back[0].payload == weird
+
+
 def test_encode_is_deterministic():
     assert encode_records([rec()]) == encode_records([rec()])
 
