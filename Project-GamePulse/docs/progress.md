@@ -55,7 +55,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | `517dacb` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
-| Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | (commit kế tiếp) |
+| Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | `fafa08b` |
 
 ## Việc đang làm dở
 
