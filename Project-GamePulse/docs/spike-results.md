@@ -55,6 +55,8 @@
   | 413150 | 910.375 | 399.133 | – | 911.005 |
 
   Với game "bình thường" (1091500, 1245620, 413150), số API khớp SteamSpy (chênh < 0,1%). Với 2 game của Valve có lịch sử đặc biệt (Dota 2, CS:GO → CS2), API lệch rất xa so với trang store. Nguyên nhân chưa rõ (có thể API chỉ đếm review sau một mốc, hoặc loại review "off-topic").
+
+  **Cập nhật Phiên 2 – đã tìm ra nguyên nhân:** `purchase_type` là **enum số**, không phải chuỗi. 0 = mua trên Steam (mặc định; mọi chuỗi như `all` đều bị coi là 0), 1 = tất cả, 2 = ngoài Steam (key, miễn phí). Trang store (và `GetItems`) đếm **0** cho game thường, đếm **1** cho game có `reviews.counts_all_purchases = true` (F2P: Dota 2, CS2, Apex, Warframe…). Ví dụ Dota 2: 0 → 14.393; 1 → 2.849.774 (≈ GetItems 2.850.896). Stardew: 0 → 910.380 (≈ GetItems 911.086); 1 → 1.057.544. Trước khi sửa có 142/1.000 game (toàn F2P) lệch > 92%.
 - Giới hạn thực tế `[GĐ]`: chưa thấy; 5 request trong 4,6 s không bị chặn. Không có header rate limit.
 - **Đã chốt (e) – D-040:** xem cuối file.
 
@@ -124,4 +126,20 @@ Chưa có `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET`. `clients.igdb_available()
 **Đã chọn (e).** Cho Phiên 2:
 - Collector `steam_reviews` gọi 2 endpoint, lưu raw riêng: `GetItems` (lô 100 game, `include_reviews=true`) → `endpoint=store_items`; `GetAppReviews` (`languages[0]=all`, `num_per_page=0`, `filter=all`, `review_type=all`, `purchase_type=all`) → `endpoint=app_reviews`.
 - `core.fact_review_snapshot`: `total_reviews`, `review_score`, % tích cực lấy từ `GetItems`; `total_positive`, `total_negative` từ `GetAppReviews`.
-- Test `positive + negative = total` áp cho số từ `GetAppReviews`; so với tổng `GetItems` chỉ cảnh báo (warn) khi lệch > 5% (vd. Dota 2, CS2), ghi vào `source_status`.
+- `GetAppReviews` gọi với `purchase_type` = 1 nếu `GetItems` báo `counts_all_purchases`, ngược lại 0 → positive + negative khớp tổng của store.
+- Test `positive + negative = total` áp cho số từ `GetAppReviews` (error); so với tổng `GetItems` chỉ cảnh báo (warn) khi lệch > 5%.
+
+## Kết quả Phiên 2 (17/12/2026, 1.000 game)
+
+| Bước | Request | Lỗi | Thời gian |
+|---|---|---|---|
+| Store (appdetails, 1,5 s/request) | 1.000 | 0 (không 429) | ~29 phút |
+| Reviews (10 lô GetItems + 1.000 GetAppReviews) | 1.010 | 0 | ~17 phút |
+| ITAD (lookup + 5 lô giá + 1.000 lịch sử 2 năm) | 1.007 | 0 | ~5 phút |
+| `dbt build` (72 node) | – | 0 lỗi, 1 cảnh báo | ~14 s |
+
+- **Tỷ lệ ghép ITAD: 1.000/1.000 (100%)**, tất cả bằng `lookup` theo appid (confidence 1.0). Chưa cần seed thủ công hay ghép theo tên.
+- `core.fact_price_history`: 21.986 dòng SCD2 cho 995 game (~33 khoảng giá/game). 5 game không có giá: đã bị gỡ/thay bản khác (FIFA 22, Horizon Zero Dawn CE, Ori and the Blind Forest, Touhou…) hoặc là app "hub" (Call of Duty®). Mọi khoảng < 1 ngày (138) đến từ chính log ITAD (flash sale), không phải do 2 nguồn lệch nhau. Giá Steam vs ITAD cùng ngày khác nhau ở 12/808 game (lệch thời điểm bắt đầu sale).
+- Review: sau khi sửa `purchase_type`, chỉ 1/1.000 game lệch > 5% giữa tổng GetItems và positive+negative GetAppReviews (game mới, review tăng nhanh giữa 2 lần gọi) → test `warn`.
+- `core` dựng bằng dbt có contract: 98/98 cột khớp tên, kiểu, nullability, thứ tự với `infra/db/02_core_tables.sql` (so trên DB dựng từ file gốc).
+- Dung lượng: raw tăng ~12 MB/ngày trong Postgres (appdetails ~9 MB, reviews ~2 MB) + vài MB file gz → ~5–6 GB/năm.
