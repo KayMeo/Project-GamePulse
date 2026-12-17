@@ -1,0 +1,1180 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GamePulse Analytics API",
+    "version": "0.1.0",
+    "description": "Read-only analytics over marts. Public path prefix /api/analytics (stripped by Caddy). Times are ISO 8601 UTC; money is {amount, currency}; metrics lacking data are null with insufficientData: true. Price data by IsThereAnyDeal (attribution required where prices are shown)."
+  },
+  "servers": [
+    {
+      "url": "/api/analytics"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "analytics"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "database"
+        ]
+      },
+      "Overview": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kpis": {
+                "type": "object",
+                "properties": {
+                  "trackedGames": {
+                    "type": "number"
+                  },
+                  "totalCurrentPlayers": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "onSaleRatio": {
+                    "type": "number",
+                    "nullable": true,
+                    "description": "Share of priced games on sale, 0..1"
+                  },
+                  "gamesAtHistoricalLow": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "trackedGames",
+                  "totalCurrentPlayers",
+                  "onSaleRatio",
+                  "gamesAtHistoricalLow"
+                ]
+              },
+              "topPlayers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "gameId": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "headerImageUrl": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "currentPlayers": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "playerGrowth7d": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "insufficientData": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "gameId",
+                    "name",
+                    "slug",
+                    "headerImageUrl",
+                    "currentPlayers",
+                    "playerGrowth7d",
+                    "insufficientData"
+                  ]
+                }
+              },
+              "risingGenres": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "genreId": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "playerVolume": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "growth7d": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "insufficientData": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "genreId",
+                    "name",
+                    "playerVolume",
+                    "growth7d",
+                    "insufficientData"
+                  ]
+                }
+              },
+              "risingGenresInsufficientData": {
+                "type": "boolean"
+              },
+              "bestDeals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "gameId": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "price": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "regularPrice": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "isAtHistoricalLow": {
+                      "type": "boolean",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "gameId",
+                    "name",
+                    "price",
+                    "regularPrice",
+                    "discountPct",
+                    "isAtHistoricalLow"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kpis",
+              "topPlayers",
+              "risingGenres",
+              "risingGenresInsufficientData",
+              "bestDeals"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "Money": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ]
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "dataAsOf": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601 UTC time of the data"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          }
+        },
+        "required": [
+          "dataAsOf"
+        ]
+      },
+      "Attribution": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "url"
+        ],
+        "description": "Required attribution for price data (ITAD terms)"
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "GenreTrends": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "genreId": {
+                  "type": "number"
+                },
+                "genreName": {
+                  "type": "string"
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "gamesCount": {
+                        "type": "number"
+                      },
+                      "playerVolume": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "playerReach": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "medianGamePlayers": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "growth7d": {
+                        "type": "number",
+                        "nullable": true
+                      },
+                      "insufficientData": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "gamesCount",
+                      "playerVolume",
+                      "playerReach",
+                      "medianGamePlayers",
+                      "growth7d",
+                      "insufficientData"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "genreId",
+                "genreName",
+                "points"
+              ]
+            }
+          },
+          "meta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Meta"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "taxonomy": {
+                    "type": "string"
+                  },
+                  "from": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "to": {
+                    "type": "string",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "taxonomy",
+                  "from",
+                  "to"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PriceDistribution": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "genres": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "taxonomy": {
+                      "type": "string"
+                    },
+                    "genreName": {
+                      "type": "string"
+                    },
+                    "gamesCount": {
+                      "type": "number"
+                    },
+                    "paidGamesCount": {
+                      "type": "number"
+                    },
+                    "priceMin": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "priceP25": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "priceMedian": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "priceP75": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "priceMax": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "onSaleCount": {
+                      "type": "number"
+                    },
+                    "avgDiscountOnSale": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "medianPositiveRatio": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "taxonomy",
+                    "genreName",
+                    "gamesCount",
+                    "paidGamesCount",
+                    "priceMin",
+                    "priceP25",
+                    "priceMedian",
+                    "priceP75",
+                    "priceMax",
+                    "onSaleCount",
+                    "avgDiscountOnSale",
+                    "medianPositiveRatio"
+                  ]
+                }
+              },
+              "buckets": {
+                "type": "object",
+                "properties": {
+                  "price": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "gamesCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "min",
+                        "max",
+                        "gamesCount"
+                      ]
+                    }
+                  },
+                  "discount": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string"
+                        },
+                        "min": {
+                          "type": "number"
+                        },
+                        "max": {
+                          "type": "number",
+                          "nullable": true
+                        },
+                        "gamesCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "min",
+                        "max",
+                        "gamesCount"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "price",
+                  "discount"
+                ]
+              }
+            },
+            "required": [
+              "genres",
+              "buckets"
+            ]
+          },
+          "meta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Meta"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "note"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TopDiscounts": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "gameId": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "storeName": {
+                  "type": "string"
+                },
+                "price": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "regularPrice": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "discountPct": {
+                  "type": "number"
+                },
+                "historicalLow": {
+                  "$ref": "#/components/schemas/Money"
+                },
+                "isAtHistoricalLow": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "reviewPositiveRatio": {
+                  "type": "number",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "rank",
+                "gameId",
+                "name",
+                "storeName",
+                "price",
+                "regularPrice",
+                "discountPct",
+                "historicalLow",
+                "isAtHistoricalLow",
+                "reviewPositiveRatio"
+              ]
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "Platforms": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "gamesCount": {
+                      "type": "number"
+                    },
+                    "sharePct": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "name",
+                    "type",
+                    "gamesCount",
+                    "sharePct"
+                  ]
+                }
+              },
+              "storePriceGap": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "storeName": {
+                      "type": "string"
+                    },
+                    "gamesListed": {
+                      "type": "number"
+                    },
+                    "gamesCheaperThanSteam": {
+                      "type": "number"
+                    },
+                    "pctCheaper": {
+                      "type": "number"
+                    },
+                    "avgGapPct": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "storeName",
+                    "gamesListed",
+                    "gamesCheaperThanSteam",
+                    "pctCheaper",
+                    "avgGapPct"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "platforms",
+              "storePriceGap"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "SourcesStatus": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "stale",
+                        "failing"
+                      ]
+                    },
+                    "lastSuccessAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "freshnessThresholdHours": {
+                      "type": "number"
+                    },
+                    "recordsLastRun": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "matchRate": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "dqTestsPassed": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "dqTestsFailed": {
+                      "type": "number",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "status",
+                    "lastSuccessAt",
+                    "freshnessThresholdHours",
+                    "recordsLastRun",
+                    "matchRate",
+                    "dqTestsPassed",
+                    "dqTestsFailed"
+                  ]
+                }
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "metricCode": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "provided",
+                        "derived",
+                        "estimated"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "formula": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "minData": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "metricCode",
+                    "name",
+                    "label",
+                    "source",
+                    "formula",
+                    "minData"
+                  ]
+                }
+              },
+              "recentRuns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "type": "string"
+                    },
+                    "flowName": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "startedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "finishedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "recordsFetched": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "recordsLoaded": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "errorCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "flowName",
+                    "source",
+                    "status",
+                    "startedAt",
+                    "finishedAt",
+                    "recordsFetched",
+                    "recordsLoaded",
+                    "errorCount"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "sources",
+              "metrics",
+              "recentRuns"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Service and database status",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unreachable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/overview": {
+      "get": {
+        "summary": "Home KPIs, top 10 by current players, rising genres, best deals",
+        "responses": {
+          "200": {
+            "description": "Overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/genres/trends": {
+      "get": {
+        "summary": "Daily player volume / reach / growth per genre (default: last 30 days)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "steam",
+                "igdb"
+              ],
+              "default": "steam"
+            },
+            "required": false,
+            "name": "taxonomy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Genre name filter"
+            },
+            "required": false,
+            "description": "Genre name filter",
+            "name": "genre",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Genre trend series",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenreTrends"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/prices/distribution": {
+      "get": {
+        "summary": "Price statistics per genre and price / discount histograms",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "genre",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "steam",
+                "igdb"
+              ],
+              "default": "steam"
+            },
+            "required": false,
+            "name": "taxonomy",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price distribution",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceDistribution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Genre not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/discounts/top": {
+      "get": {
+        "summary": "Top discounted games",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "nullable": true,
+              "minimum": 0,
+              "maximum": 100,
+              "default": 0
+            },
+            "required": false,
+            "name": "minDiscount",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Top discounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopDiscounts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/platforms": {
+      "get": {
+        "summary": "OS support share and store price gap",
+        "responses": {
+          "200": {
+            "description": "Platforms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Platforms"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources/status": {
+      "get": {
+        "summary": "Source freshness, metric catalog and recent pipeline runs",
+        "responses": {
+          "200": {
+            "description": "Sources status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesStatus"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
