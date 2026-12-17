@@ -7,7 +7,7 @@ Cập nhật lần cuối: 2026-12-17
 
 ## Phiên hiện tại
 
-**Phiên 3 (marts + analytics-service): xong, chờ người dùng giao việc tiếp theo.**
+**Phiên 3 (marts + analytics-service): xong. Đã rà soát trước PR (2026-12-17), chờ mở PR `feature/data` → `integration`.**
 Tiếp theo theo kế hoạch: Phiên 4 – mở rộng (IGDB, SteamSpy, Prefect thay scheduler, `/correlations`). Chưa bắt đầu.
 
 Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng: "chưa cần gộp").
@@ -46,7 +46,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 ## Việc đang làm dở
 
 - Không có việc dở trong code.
-- **Scheduler đang DỪNG** (20:43 giờ máy, 2026-12-17) để chuyển sang chạy trong cửa sổ PowerShell riêng bằng `pipeline/scripts/start-scheduler.ps1`; chờ người dùng tự mở. Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
+- **Scheduler đang chạy** trong cửa sổ PowerShell riêng do người dùng mở bằng `pipeline/scripts/start-scheduler.ps1` (từ 20:47 giờ máy, 2026-12-17; 1 tiến trình). Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
 
 ## Quyết định người dùng đã trả lời
 
@@ -59,6 +59,14 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | 2026-12-17 | Scheduler chạy ở đâu | Trong cửa sổ PowerShell riêng do người dùng mở (`start-scheduler.ps1`), không chạy trong Claude Code |
 
 Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá ổn định `game_id = steam_appid`, `genre_id` = id Steam, `store_id` = id shop ITAD; seed ở schema `staging`; `marts.metric_catalog` tạo bằng model `mart_metric_catalog`; khôi phục dump bằng `DROP SCHEMA ... CASCADE` + `pg_restore` (không dùng `--clean`).
+
+## Rà soát trước PR (2026-12-17, HEAD `3efeaad`)
+
+- Đồng bộ với origin; `integration` không có commit mới; gộp thử không xung đột.
+- Chạy lại các workflow trên bản checkout sạch: `ci-pipeline` (ruff, pytest 49 pass + 1 skip, pip-audit), `ci-services` (catalog, admin build + test, audit), `ci-frontend` (frontend, admin-ui build, audit): đều qua. analytics-service (chưa có trong CI): build, audit, 18 unit test qua.
+- Python chạy bằng 3.13 (máy không có 3.12); `ruff --target-version py312` không báo lỗi.
+- Không có secret, `.env`, dump, log hay file > 500 KB trong diff.
+- Tiêu chí Phiên 3 chưa làm trong nhánh: đưa analytics vào `docker-compose.prod.yml`/`deploy.yml` → đã chuyển cho App bằng `docs/handoff/analytics-ci.patch` (quyết định của người dùng).
 
 ## Lỗi / vấn đề còn mở
 
