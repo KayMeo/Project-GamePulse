@@ -1,0 +1,12 @@
+{
+ "_meta": {
+  "url": "https://store.steampowered.com/api/appdetails?appids=730%2C570&cc=us",
+  "status": 400,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:42.880255+00:00",
+  "rate_headers": null,
+  "error": "HTTP 400",
+  "note": "nhiều appid không filter"
+ },
+ "payload": null
+}

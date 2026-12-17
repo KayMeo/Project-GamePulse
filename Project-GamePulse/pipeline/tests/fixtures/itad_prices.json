@@ -1,0 +1,301 @@
+{
+ "_meta": {
+  "url": "https://api.isthereanydeal.com/games/prices/v3?country=US&shops=61",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:56.575942+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": ""
+ },
+ "payload": [
+  {
+   "id": "018d937e-f835-710c-b95b-928e277b187e",
+   "historyLow": {
+    "all": {
+     "amount": 7.49,
+     "amountInt": 749,
+     "currency": "USD"
+    },
+    "y1": {
+     "amount": 7.49,
+     "amountInt": 749,
+     "currency": "USD"
+    },
+    "m3": {
+     "amount": 10.49,
+     "amountInt": 1049,
+     "currency": "USD"
+    }
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 14.99,
+      "amountInt": 1499,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 14.99,
+      "amountInt": 1499,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 7.49,
+      "amountInt": 749,
+      "currency": "USD"
+     },
+     "flag": null,
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      },
+      {
+       "id": 2,
+       "name": "Mac"
+      },
+      {
+       "id": 3,
+       "name": "Linux"
+      }
+     ],
+     "timestamp": "2026-10-08T19:29:06+02:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-d141-7169-a0af-3349e75c3cb7/?app=8r6v0r"
+    }
+   ]
+  },
+  {
+   "id": "018d937f-19a5-7057-bb6d-314d586e6dbc",
+   "historyLow": {
+    "all": {
+     "amount": 7.49,
+     "amountInt": 749,
+     "currency": "USD"
+    },
+    "y1": null,
+    "m3": null
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 7.49,
+      "amountInt": 749,
+      "currency": "USD"
+     },
+     "flag": "H",
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      },
+      {
+       "id": 2,
+       "name": "Mac"
+      },
+      {
+       "id": 3,
+       "name": "Linux"
+      }
+     ],
+     "timestamp": "2025-12-18T19:17:44+01:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-50d6-735b-965a-60f05794214e/?app=8r6v0r"
+    }
+   ]
+  },
+  {
+   "id": "018d937f-2997-7131-b8b9-7c8af4825fa8",
+   "historyLow": {
+    "all": {
+     "amount": 17.99,
+     "amountInt": 1799,
+     "currency": "USD"
+    },
+    "y1": {
+     "amount": 17.99,
+     "amountInt": 1799,
+     "currency": "USD"
+    },
+    "m3": {
+     "amount": 17.99,
+     "amountInt": 1799,
+     "currency": "USD"
+    }
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 59.99,
+      "amountInt": 5999,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 59.99,
+      "amountInt": 5999,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 17.99,
+      "amountInt": 1799,
+      "currency": "USD"
+     },
+     "flag": null,
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      },
+      {
+       "id": 2,
+       "name": "Mac"
+      }
+     ],
+     "timestamp": "2026-12-11T02:15:53+01:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-46b0-70e5-9b53-b1ca026a2c44/?app=8r6v0r"
+    }
+   ]
+  },
+  {
+   "id": "018d937f-590c-728b-ac35-38bcff85f086",
+   "historyLow": {
+    "all": {
+     "amount": 29.95,
+     "amountInt": 2995,
+     "currency": "USD"
+    },
+    "y1": {
+     "amount": 34.27,
+     "amountInt": 3427,
+     "currency": "USD"
+    },
+    "m3": {
+     "amount": 51.59,
+     "amountInt": 5159,
+     "currency": "USD"
+    }
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 59.99,
+      "amountInt": 5999,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 59.99,
+      "amountInt": 5999,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 35.99,
+      "amountInt": 3599,
+      "currency": "USD"
+     },
+     "flag": null,
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      }
+     ],
+     "timestamp": "2026-03-26T19:06:01+01:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-5633-7086-a2fa-f903c6afc45b/?app=8r6v0r"
+    }
+   ]
+  },
+  {
+   "id": "018d937f-7851-7004-b780-3f657a301f9a",
+   "historyLow": {
+    "all": {
+     "amount": 3.74,
+     "amountInt": 374,
+     "currency": "USD"
+    },
+    "y1": null,
+    "m3": null
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 3.74,
+      "amountInt": 374,
+      "currency": "USD"
+     },
+     "flag": "H",
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      },
+      {
+       "id": 3,
+       "name": "Linux"
+      }
+     ],
+     "timestamp": "2025-12-18T20:47:12+01:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-426b-700b-8e56-f1d886e02e29/?app=8r6v0r"
+    }
+   ]
+  }
+ ]
+}

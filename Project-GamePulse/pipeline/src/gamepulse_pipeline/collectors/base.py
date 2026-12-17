@@ -26,6 +26,10 @@ from gamepulse_pipeline.settings import SourceConfig
 
 log = logging.getLogger(__name__)
 
+# httpx log INFO in nguyên URL (gồm cả ?key=...). Luôn chặn ở mức WARNING.
+for _name in ("httpx", "httpcore"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
+
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 DEFAULT_MAX_ATTEMPTS = 5
 USER_AGENT = "GamePulse-pipeline/0.1 (+data collection for a student project)"
