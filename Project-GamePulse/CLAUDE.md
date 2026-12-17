@@ -20,6 +20,7 @@ AWS chưa dựng. Pipeline chạy trên máy local, bản gốc lưu ở `data/r
 - Luôn duy trì `docs/progress.md` gồm: phiên hiện tại, việc đã xong (kèm commit hash), việc đang làm dở, quyết định người dùng đã trả lời, lỗi/vấn đề còn mở.
 - Cập nhật file này sau mỗi bước xong và trước khi dừng.
 - Khi bắt đầu hoặc sau khi context bị compact: đọc `docs/progress.md` trước khi làm tiếp.
+- Sau mỗi lần cập nhật `docs/progress.md`, cập nhật dashboard tiến độ (artifact riêng tư, slug `82342cd6-6bf2-4840-b33a-5369cf705c61`, https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv): chạy `pipeline\.venv\Scripts\python.exe pipeline\scripts\progress_to_json.py`, tải các file trong `data/progress-dashboard/` lên bằng `upload_asset`, rồi `update` `source.url` và `updated` của các dataset `status`, `phases`, `tasks`, `decisions`, `issues`. Giữ đúng định dạng các bảng trong `progress.md` (phiên, việc, quyết định, vấn đề có cột Thuộc + Mức) vì script đọc chúng.
 
 ## Quy trình Git
 

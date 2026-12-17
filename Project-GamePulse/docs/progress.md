@@ -12,6 +12,16 @@ Tiếp theo theo kế hoạch: Phiên 4 – mở rộng (IGDB, SteamSpy, Prefect
 
 Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng: "chưa cần gộp").
 
+## Các phiên
+
+| Phiên | Mục tiêu | Trạng thái |
+|---|---|---|
+| 0 | Chuẩn bị: key, database, môi trường | Xong |
+| 1 | Spike + collector người chơi chạy liên tục | Xong |
+| 2 | Thu thập đầy đủ + dbt core | Xong |
+| 3 | Marts + analytics-service | Xong |
+| 4 | Mở rộng: IGDB, SteamSpy, Prefect, `/correlations` | Chưa bắt đầu |
+
 ## Việc đã xong
 
 ### Phiên 1 – Spike + collector người chơi
@@ -45,6 +55,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | `517dacb` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
+| Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | (commit kế tiếp) |
 
 ## Việc đang làm dở
 
@@ -61,6 +72,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | 2026-12-17 | `PG_DUMP_PATH` | Đọc từ `.env`; người dùng tự điền giá trị |
 | 2026-12-17 | Giá thấp nhất lịch sử khi ITAD ghi 0/0 | Bỏ các khoảng `regular_price = 0` của game trả phí khi tính (không dùng `historyLow` của ITAD) |
 | 2026-12-17 | Giá hiện tại khi Steam appdetails ≠ ITAD | Ưu tiên ITAD; Steam chỉ cho game không có giá ITAD |
+| 2026-12-17 | Theo dõi tiến độ trực quan | Dashboard riêng tư trên claude.ai, cập nhật mỗi lần sửa `progress.md` |
 | 2026-12-17 | Scheduler chạy ở đâu | Trong cửa sổ PowerShell riêng do người dùng mở (`start-scheduler.ps1`), không chạy trong Claude Code |
 
 Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá ổn định `game_id = steam_appid`, `genre_id` = id Steam, `store_id` = id shop ITAD; seed ở schema `staging`; `marts.metric_catalog` tạo bằng model `mart_metric_catalog`; khôi phục dump bằng `DROP SCHEMA ... CASCADE` + `pg_restore` (không dùng `--clean`).
@@ -75,23 +87,23 @@ Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá �
 
 ## Lỗi / vấn đề còn mở
 
-Từ kiểm tra end-to-end (chi tiết `docs/e2e-check.md`, mục "Vấn đề phát hiện"):
-- Giá thấp nhất chỉ tính trên 2 năm backfill (có thể cao hơn `storeLow` của ITAD).
-- `source_status.dq_tests_failed` đếm cả test warn là lỗi (nhỏ, Data).
-- `source_status.match_rate` `null` cho nguồn Steam (nhỏ, Data).
-- catalog-service (App): cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi.
-- Job hằng ngày qua scheduler chưa chạy lần nào; lần đầu 2026-12-18 01:00 UTC.
+Mức: **Cần bạn làm** (việc của người dùng) · **Trung bình** · **Nhỏ** · **Thông tin** (không cần làm gì). Chi tiết kiểm tra: `docs/e2e-check.md`.
 
-Từ trước:
-
-- **Steam key có thể đã lộ** ra console một lần trong spike (logger INFO của httpx in URL). Đã chặn log; key không nằm trong file hay commit nào. Người dùng nên cân nhắc đổi key.
-- **Token GitHub trên máy thiếu quyền `workflow`**: không push được thay đổi trong `.github/workflows`. Hiện không cần vì CI/CD đã chuyển cho App qua patch.
-- **Chưa tạo PR**: máy không có `gh`, connector GitHub chưa xác thực. Link tạo PR thủ công: `https://github.com/KayMeo/Project-GamePulse/compare/integration...feature/data?expand=1`.
-- **Patch CI chưa kiểm tra `docker build`** (máy Data không có Docker) và chưa chạy workflow trên GitHub.
-- **`admin.tracked_game` đang rỗng** → pipeline và dbt dùng seed CSV. Khi App chạy `import-tracked`, tự chuyển sang bảng đó.
-- **Chỉ số tăng trưởng đang `null`** (`player_growth_7d`, `growth_7d`, `review_velocity_7d`): đúng quy tắc, cần 7–14 ngày dữ liệu (dữ liệu bắt đầu 2026-12-17).
-- **Dữ liệu trống đến Phiên 4**: thể loại IGDB, tag, owners, console, critic score IGDB (bảng đã có cấu trúc).
-- **`/correlations` (UC-06) chưa làm** (Phiên 4, "nếu kịp").
-- **Các dòng `ops.pipeline_run` cũ** (trước `06eb450`) có `finished_at` sai (= `started_at`) do lỗi transaction đã sửa.
-- **1 cảnh báo dbt đã biết**: `assert_review_snapshot_consistent` – 1/1.000 game lệch > 5% giữa 2 nguồn review (game mới, review tăng nhanh).
-- **Dung lượng raw** tăng ~12 MB/ngày trong Postgres (~5–6 GB/năm); có thể giảm bằng cách lấy appdetails thưa hơn nếu máy thiếu chỗ.
+| Vấn đề | Thuộc | Mức |
+|---|---|---|
+| Mở PR `feature/data` → `integration` (máy không có `gh`; link: `https://github.com/KayMeo/Project-GamePulse/compare/integration...feature/data?expand=1`) | Quy trình | Cần bạn làm |
+| Steam key có thể đã lộ một lần ra console trong spike (logger httpx). Đã chặn; key không nằm trong file hay commit nào. Nên đổi key | Bảo mật | Cần bạn làm |
+| catalog-service: cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi | App | Trung bình |
+| `source_status.dq_tests_failed` đếm cả test warn là lỗi | Data | Nhỏ |
+| `source_status.match_rate` `null` cho nguồn Steam | Data | Nhỏ |
+| Giá thấp nhất chỉ tính trên 2 năm backfill (có thể cao hơn `storeLow` của ITAD) | Data | Nhỏ |
+| Dung lượng raw tăng ~12 MB/ngày (~5–6 GB/năm); có thể lấy appdetails thưa hơn | Vận hành | Nhỏ |
+| Job hằng ngày qua scheduler chưa chạy lần nào; lần đầu 2026-12-18 01:00 UTC | Vận hành | Thông tin |
+| Patch CI analytics chưa kiểm tra `docker build` và chưa chạy workflow trên GitHub | App | Thông tin |
+| Token GitHub trên máy thiếu quyền `workflow` (không cần nữa: CI/CD chuyển cho App qua patch) | Môi trường | Thông tin |
+| `admin.tracked_game` rỗng → pipeline và dbt dùng seed CSV; tự chuyển khi App chạy `import-tracked` | App | Thông tin |
+| Chỉ số tăng trưởng đang `null` (cần 7–14 ngày dữ liệu, bắt đầu 2026-12-17) – đúng quy tắc | Data | Thông tin |
+| Dữ liệu IGDB, tag, owners, console trống đến Phiên 4 (bảng đã có cấu trúc) | Data | Thông tin |
+| `/correlations` (UC-06) chưa làm – Phiên 4, "nếu kịp" | Data | Thông tin |
+| 1 cảnh báo dbt đã biết: `assert_review_snapshot_consistent` (1/1.000 game) | Data | Thông tin |
+| Các dòng `ops.pipeline_run` trước `06eb450` có `finished_at` sai (lỗi đã sửa) | Data | Thông tin |
