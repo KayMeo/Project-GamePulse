@@ -7,7 +7,7 @@ Cập nhật lần cuối: 2026-12-17
 
 ## Phiên hiện tại
 
-**Phiên 3 (marts + analytics-service): xong. Đã rà soát trước PR (2026-12-17), chờ mở PR `feature/data` → `integration`.**
+**Phiên 3 (marts + analytics-service): xong. Đã rà soát trước PR và kiểm tra end-to-end (`docs/e2e-check.md`, 2026-12-17): sẵn sàng mở PR `feature/data` → `integration`.**
 Tiếp theo theo kế hoạch: Phiên 4 – mở rộng (IGDB, SteamSpy, Prefect thay scheduler, `/correlations`). Chưa bắt đầu.
 
 Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng: "chưa cần gộp").
@@ -40,6 +40,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | analytics-service 7 endpoint, `openapi.json`, Dockerfile, 25 test | `7a17213` |
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
+| Kiểm tra end-to-end (`docs/e2e-check.md`) | (commit kế tiếp) |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
@@ -69,6 +70,15 @@ Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá �
 - Tiêu chí Phiên 3 chưa làm trong nhánh: đưa analytics vào `docker-compose.prod.yml`/`deploy.yml` → đã chuyển cho App bằng `docs/handoff/analytics-ci.patch` (quyết định của người dùng).
 
 ## Lỗi / vấn đề còn mở
+
+Từ kiểm tra end-to-end (chi tiết `docs/e2e-check.md`, mục "Vấn đề phát hiện"):
+- **Cần quyết định:** 11/829 game trả phí có `historical_low = 0` do ITAD ghi các khoảng `price = 0, regular = 0` (có thể là lúc game không bán) và đợt tặng 100%. Chọn: bỏ khoảng `regular_price = 0` khi tính giá thấp nhất, hay dùng `historyLow` của ITAD.
+- `source_status.dq_tests_failed` đếm cả test warn là lỗi (nhỏ, Data).
+- `source_status.match_rate` `null` cho nguồn Steam (nhỏ, Data).
+- catalog-service (App): cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi.
+- Job hằng ngày qua scheduler chưa chạy lần nào; lần đầu 2026-12-18 01:00 UTC.
+
+Từ trước:
 
 - **Steam key có thể đã lộ** ra console một lần trong spike (logger INFO của httpx in URL). Đã chặn log; key không nằm trong file hay commit nào. Người dùng nên cân nhắc đổi key.
 - **Token GitHub trên máy thiếu quyền `workflow`**: không push được thay đổi trong `.github/workflows`. Hiện không cần vì CI/CD đã chuyển cho App qua patch.
