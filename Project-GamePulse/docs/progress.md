@@ -41,6 +41,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Patch CI/CD analytics bàn giao cho App (`docs/handoff/`) | `76ed4f2` |
 | Đọc `PG_DUMP_PATH` từ `.env` | `a21ad32` |
 | Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
+| Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | (commit kế tiếp) |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 
@@ -57,6 +58,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | 2026-12-17 | Gộp `feature/data` vào `integration`? | Chưa gộp, làm tiếp |
 | 2026-12-17 | Commit CI `a00a406` (sửa `.github/`, compose, `.env.prod.example`) | Không push; xuất thành patch `docs/handoff/analytics-ci.patch` cho App, gỡ khỏi nhánh |
 | 2026-12-17 | `PG_DUMP_PATH` | Đọc từ `.env`; người dùng tự điền giá trị |
+| 2026-12-17 | Giá thấp nhất lịch sử khi ITAD ghi 0/0 | Bỏ các khoảng `regular_price = 0` của game trả phí khi tính (không dùng `historyLow` của ITAD) |
 | 2026-12-17 | Scheduler chạy ở đâu | Trong cửa sổ PowerShell riêng do người dùng mở (`start-scheduler.ps1`), không chạy trong Claude Code |
 
 Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá ổn định `game_id = steam_appid`, `genre_id` = id Steam, `store_id` = id shop ITAD; seed ở schema `staging`; `marts.metric_catalog` tạo bằng model `mart_metric_catalog`; khôi phục dump bằng `DROP SCHEMA ... CASCADE` + `pg_restore` (không dùng `--clean`).
@@ -72,7 +74,8 @@ Quyết định kỹ thuật do Data tự chốt (ghi trong code/docs): khoá �
 ## Lỗi / vấn đề còn mở
 
 Từ kiểm tra end-to-end (chi tiết `docs/e2e-check.md`, mục "Vấn đề phát hiện"):
-- **Cần quyết định:** 11/829 game trả phí có `historical_low = 0` do ITAD ghi các khoảng `price = 0, regular = 0` (có thể là lúc game không bán) và đợt tặng 100%. Chọn: bỏ khoảng `regular_price = 0` khi tính giá thấp nhất, hay dùng `historyLow` của ITAD.
+- **Cần quyết định:** giá hiện tại khi Steam appdetails và ITAD khác nhau (vd. HITMAN 29,99 vs 69,99, khác gói): ưu tiên ITAD hay giữ như hiện tại (quan sát mới nhất thắng).
+- Giá thấp nhất chỉ tính trên 2 năm backfill (có thể cao hơn `storeLow` của ITAD).
 - `source_status.dq_tests_failed` đếm cả test warn là lỗi (nhỏ, Data).
 - `source_status.match_rate` `null` cho nguồn Steam (nhỏ, Data).
 - catalog-service (App): cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi.

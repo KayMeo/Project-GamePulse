@@ -40,9 +40,14 @@ price_now as (
     where is_current and store_id = 61 and country_code = 'US'
 ),
 price_low as (
-    select game_id, min(price) as historical_low
-    from {{ ref('fact_price_history') }}
-    where store_id = 61 and country_code = 'US'
+    -- M-G02. Game trả phí: bỏ các khoảng regular_price = 0 – ITAD ghi 0/0 khi game không bán
+    -- (gỡ khỏi store, chưa mở bán), không phải miễn phí. Đợt tặng 100% (regular > 0) vẫn tính.
+    -- Chỉ loại khỏi phép tính; số liệu ITAD trong core.fact_price_history giữ nguyên.
+    select h.game_id, min(h.price) as historical_low
+    from {{ ref('fact_price_history') }} h
+    join games g using (game_id)
+    where h.store_id = 61 and h.country_code = 'US'
+      and (g.is_free or h.regular_price > 0)
     group by 1
 ),
 players as (

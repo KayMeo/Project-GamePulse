@@ -168,13 +168,15 @@ Khởi động bằng `tsx src/server.ts` (cổng 3001), gọi thử, sau đó t
 | # | Vấn đề | Thuộc | Mức | Đề xuất |
 |---|---|---|---|---|
 | 1 | `marts.source_status.dq_tests_failed` đếm cả test **warn** là lỗi (steam_reviews hiện `failed = 1`, thực ra là cảnh báo D-040) | Data (`dbt/models/marts/source_status.sql`) | Nhỏ | Tách `warn` ra khỏi `failed`, hoặc chỉ đếm `status = 'fail'` |
-| 2 | 11/829 game trả phí có `historical_low = 0`. Một phần là đợt tặng miễn phí 100% (hợp lệ); một phần là các khoảng ITAD ghi `price = 0, regular = 0` dài từ 1 giây đến 604 ngày, nhiều khả năng là thời gian game **không bán**, không phải miễn phí (vd. Borderlands 2, METRO 2033 Redux, Black Desert) | Data (cách hiểu dữ liệu ITAD) | Trung bình – sai `is_at_historical_low` / giá thấp nhất cho 11 game | **Cần quyết định**: bỏ các khoảng `regular_price = 0` của game trả phí khi tính giá thấp nhất, hay dùng `historyLow` do ITAD tính sẵn. Không sửa số liệu gốc của ITAD. |
+| 2 | ~~11/829 game trả phí có `historical_low = 0`~~ do ITAD ghi các khoảng `price = 0, regular = 0` (game không bán). **Đã sửa** (quyết định người dùng): game trả phí bỏ các khoảng `regular_price = 0` khi tính giá thấp nhất. Còn 5 game = 0, đều là đợt tặng 100% thật (Vermintide 2, Black Desert, Graveyard Keeper, House Flipper, Car Mechanic Simulator 2018) | Data | Đã xử lý | – |
 | 3 | `marts.source_status.match_rate` chỉ có giá trị cho `itad`; các nguồn Steam là `null` | Data | Nhỏ | Steam là nguồn gốc của `game_id` nên tỷ lệ ghép luôn 100%; có thể ghi 1.0 hoặc giữ `null` và ghi chú trên giao diện |
 | 4 | catalog trả cột kiểu `date` lệch 1 ngày: đổi sang giờ máy rồi xuất UTC (`release_date` của 730 là `2012-08-20T17:00Z`, đúng là `2012-08-21`; `snapshot_date` cũng vậy). Trên EC2 (UTC) không lệch ngày nhưng vẫn không đúng định dạng ngày | App (`services/catalog`) | Trung bình | Parse `date` (OID 1082) thành chuỗi `YYYY-MM-DD` như analytics-service |
 | 5 | catalog trả snake_case (`game_id`) và số dạng chuỗi (`"0.00"`, `"730"`), trái quy ước API (camelCase, tiền `{amount, currency}`) | App (`services/catalog`) | Trung bình | Thêm `CamelCasePlugin` + bộ parse numeric/int8 |
 | 6 | `marts.game_daily_price` 637.062 dòng / 75 MB cho 1.000 game (2 năm × mỗi ngày) | Data | Nhỏ (hiện tại) | Theo dõi; nếu lớn dần có thể giới hạn khoảng ngày hoặc dựng incremental |
 | 7 | Một số lần chạy cũ có `finished_at` sai (trước `06eb450`) | Data | Thông tin | Đã sửa; dữ liệu lịch sử giữ nguyên |
 | 8 | analytics-service chưa có trong CI/compose/deploy | App (patch ở `docs/handoff/`) | Thông tin | Bên App áp dụng `analytics-ci.patch` |
+| 9 | Giá Steam appdetails và deal ITAD khác nhau ở một số game (12/808 cùng ngày), vd. HITMAN World of Assassination: Steam 29,99, ITAD 69,99, nhiều khả năng là 2 gói khác nhau. Quan sát Steam mới nhất trở thành giá hiện tại trong SCD2 | Data (`int_price_observations`) | Trung bình | Cần quyết định: ưu tiên ITAD cho game có map ITAD (chỉ dùng Steam khi ITAD không có giá), hay giữ như hiện tại |
+| 10 | Lịch sử giá chỉ backfill 2 năm nên giá thấp nhất có thể cao hơn của ITAD (vd. Age of Empires III DE: 27,99 so với `storeLow` Steam 14,99) | Data | Nhỏ | Chấp nhận (M-G02 ghi "across available history") hoặc backfill xa hơn |
 
 Không có lỗi chặn: không model/test dbt nào fail, không endpoint nào lỗi 5xx, không lần chạy pipeline nào kẹt.
 
@@ -183,5 +185,5 @@ Không có lỗi chặn: không model/test dbt nào fail, không endpoint nào l
 **Sẵn sàng mở PR** `feature/data` → `integration`.
 
 - Pipeline, dbt (0 fail), analytics-service (7/7 endpoint) chạy đúng với dữ liệu thật; catalog của App đọc được `core` + `marts` do dbt tạo.
-- Vấn đề #1, #3, #6 nhỏ, có thể sửa ở PR sau. Vấn đề #2 cần người dùng quyết định cách hiểu dữ liệu ITAD; không ảnh hưởng hợp đồng cột nên không chặn PR.
+- Vấn đề #1, #3, #6, #10 nhỏ, có thể sửa ở PR sau. #2 đã sửa (`dbt build` lại phần bị ảnh hưởng: 47/47 pass). #9 cần quyết định nguồn ưu tiên cho giá hiện tại; không ảnh hưởng hợp đồng cột nên không chặn PR.
 - Vấn đề #4, #5, #8 thuộc phần App, nằm ngoài PR này; nên báo cho App.
