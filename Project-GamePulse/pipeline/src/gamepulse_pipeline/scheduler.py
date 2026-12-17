@@ -1,7 +1,12 @@
 """Scheduler local (APScheduler) – chạy trước khi có Prefect trên EC2.
 
-    python -m gamepulse_pipeline.scheduler            # chạy liên tục, người chơi mỗi giờ phút 05 UTC
-    python -m gamepulse_pipeline.scheduler --run-now  # chạy 1 vòng ngay khi khởi động, rồi theo lịch
+    python -m gamepulse_pipeline.scheduler            # chạy liên tục theo lịch (UTC)
+    python -m gamepulse_pipeline.scheduler --run-now  # thêm 1 vòng người chơi ngay khi khởi động
+
+Lịch (UTC):
+    ingest_players_hourly  mỗi giờ, phút 05
+    transform_hourly       mỗi giờ, phút 20  (dbt build +tag:hourly)
+    daily_pipeline         01:00             (store → reviews → ITAD → dbt build)
 
 Job chỉ là hàm Python thuần; scheduler chỉ bọc bên ngoài.
 """
@@ -16,7 +21,8 @@ from datetime import UTC, datetime
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from gamepulse_pipeline.flows import ingest_players
+from gamepulse_pipeline.flows import daily, ingest_players
+from gamepulse_pipeline.flows.dbt_runner import run_dbt
 from gamepulse_pipeline.settings import PIPELINE_DIR
 
 log = logging.getLogger("gamepulse_pipeline.scheduler")
@@ -44,11 +50,29 @@ def players_job() -> None:
         log.exception("ingest_players lỗi")
 
 
+def transform_hourly_job() -> None:
+    try:
+        run_dbt(["build", "--select", "+tag:hourly"], flow_name="transform_hourly")
+    except Exception:
+        log.exception("transform_hourly lỗi")
+
+
+def daily_job() -> None:
+    try:
+        daily.run()
+    except Exception:
+        log.exception("daily_pipeline lỗi")
+
+
 def build_scheduler() -> BlockingScheduler:
     sched = BlockingScheduler(timezone=UTC)
+    common = {"max_instances": 1, "coalesce": True}
     sched.add_job(players_job, CronTrigger(minute=5, timezone=UTC),
-                  id="ingest_players_hourly", max_instances=1, coalesce=True,
-                  misfire_grace_time=15 * 60)
+                  id="ingest_players_hourly", misfire_grace_time=15 * 60, **common)
+    sched.add_job(transform_hourly_job, CronTrigger(minute=20, timezone=UTC),
+                  id="transform_hourly", misfire_grace_time=15 * 60, **common)
+    sched.add_job(daily_job, CronTrigger(hour=1, minute=0, timezone=UTC),
+                  id="daily_pipeline", misfire_grace_time=3 * 3600, **common)
     return sched
 
 
@@ -61,7 +85,7 @@ def main() -> None:
     if args.run_now:
         sched.add_job(players_job, id="ingest_players_now",
                       next_run_time=datetime.now(UTC))
-    log.info("Scheduler khởi động: ingest_players_hourly mỗi giờ phút 05 (UTC). Ctrl+C để dừng.")
+    log.info("Scheduler khởi động: players :05, dbt hourly :20, daily 01:00 (UTC). Ctrl+C để dừng.")
     try:
         sched.start()
     except (KeyboardInterrupt, SystemExit):
