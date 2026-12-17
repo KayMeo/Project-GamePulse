@@ -12,3 +12,15 @@ def test_pg_env_keeps_password_out_of_args():
 
 def test_dump_path_convention(tmp_path: Path):
     assert dump_path(tmp_path, "2026-12-17") == tmp_path / "dumps" / "dt=2026-12-17" / "core_marts.dump"
+
+
+def test_find_pg_dump_prefers_configured_path(tmp_path: Path):
+    import pytest
+
+    from gamepulse_pipeline.flows.dump import find_pg_dump
+
+    exe = tmp_path / "pg_dump.exe"
+    exe.write_bytes(b"")
+    assert find_pg_dump(str(exe)) == str(exe)
+    with pytest.raises(RuntimeError, match="PG_DUMP_PATH"):
+        find_pg_dump(str(tmp_path / "missing.exe"))

@@ -2,7 +2,7 @@
 
 Đầu ra: <LOCAL_RAW_DIR cha>/dumps/dt=YYYY-MM-DD/core_marts.dump (pg_dump -Fc);
 RAW_STORAGE=s3 → thêm bản trên S3 key dumps/dt=YYYY-MM-DD/core_marts.dump.
-pg_dump: biến PG_DUMP_PATH, hoặc có trong PATH. Mật khẩu truyền qua PGPASSWORD (không qua tham số).
+pg_dump: PG_DUMP_PATH trong .env (vd. D:\\PostGre\\bin\\pg_dump.exe), hoặc có trong PATH. Mật khẩu truyền qua PGPASSWORD (không qua tham số).
 
     python -m gamepulse_pipeline.flows.dump
 
@@ -36,10 +36,10 @@ SCHEMAS = ("core", "marts")
 FLOW_NAME = "dump_core_marts"
 
 
-def find_pg_dump() -> str:
-    path = os.getenv("PG_DUMP_PATH") or shutil.which("pg_dump")
+def find_pg_dump(configured: str | None) -> str:
+    path = configured or shutil.which("pg_dump")
     if not path or not Path(path).exists():
-        raise RuntimeError("Không tìm thấy pg_dump: đặt biến môi trường PG_DUMP_PATH")
+        raise RuntimeError("Không tìm thấy pg_dump: đặt PG_DUMP_PATH trong .env")
     return path
 
 
@@ -71,7 +71,7 @@ def run() -> dict[str, Any]:
         run_id = tracker.start()
         try:
             conn_args, env = pg_env(s.database_url or "")
-            cmd = [find_pg_dump(), "-Fc", "-f", str(out), *conn_args,
+            cmd = [find_pg_dump(s.pg_dump_path), "-Fc", "-f", str(out), *conn_args,
                    *[a for sch in SCHEMAS for a in ("-n", sch)]]
             proc = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False,
                                   timeout=3600)

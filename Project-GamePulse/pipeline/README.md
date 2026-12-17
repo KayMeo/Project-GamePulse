@@ -11,7 +11,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,dbt]"
 ```
 
-Biến môi trường đọc từ `.env` ở thư mục gốc (`Project-GamePulse/.env`): `DATABASE_URL_PIPELINE`, `STEAM_API_KEY`, `ITAD_API_KEY`, `RAW_STORAGE`, `LOCAL_RAW_DIR`, `S3_BUCKET`, `TWITCH_CLIENT_ID`/`TWITCH_CLIENT_SECRET` (tuỳ chọn, thiếu thì IGDB bỏ qua).
+Biến môi trường đọc từ `.env` ở thư mục gốc (`Project-GamePulse/.env`): `DATABASE_URL_PIPELINE`, `STEAM_API_KEY`, `ITAD_API_KEY`, `RAW_STORAGE`, `LOCAL_RAW_DIR`, `S3_BUCKET`, `TWITCH_CLIENT_ID`/`TWITCH_CLIENT_SECRET` (tuỳ chọn, thiếu thì IGDB bỏ qua), `PG_DUMP_PATH` (tuỳ chọn, cho bước dump).
 
 ## Lệnh
 
@@ -38,7 +38,8 @@ cd ..\dbt; ..\pipeline\.venv\Scripts\dbt.exe build --profiles-dir .; ..\pipeline
 .\.venv\Scripts\python.exe -m gamepulse_pipeline.retry_worker --once
 
 # Dump core + marts cho App (tự chạy sau dbt build trong job hằng ngày) → data\dumps\dt=YYYY-MM-DD\
-$env:PG_DUMP_PATH="D:\PostGre\bin\pg_dump.exe"; .\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.daily --only dump
+# cần PG_DUMP_PATH trong .env (hoặc pg_dump trong PATH)
+.\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.daily --only dump
 
 # Chọn lại danh sách ~1.000 game → dbt/seeds/tracked_games.csv (chạy tay, 1 lần)
 .\.venv\Scripts\python.exe -m gamepulse_pipeline.flows.bootstrap_tracked_games

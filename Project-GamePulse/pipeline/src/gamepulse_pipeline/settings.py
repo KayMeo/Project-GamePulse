@@ -50,6 +50,7 @@ class Settings:
     currency: str
     error_threshold_pct: float
     sources: dict[str, SourceConfig]
+    pg_dump_path: str | None = None   # PG_DUMP_PATH; trống → tìm pg_dump trong PATH
 
     def source(self, name: str) -> SourceConfig:
         return self.sources.get(name, SourceConfig(name=name))
@@ -112,4 +113,5 @@ def get_settings() -> Settings:
         currency=region.get("currency", "USD"),
         error_threshold_pct=float(data.get("error_threshold_pct", 10)),
         sources=sources,
+        pg_dump_path=_env("PG_DUMP_PATH"),
     )
