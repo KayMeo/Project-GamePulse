@@ -60,8 +60,8 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 ## Việc đang làm dở
 
 - Không có việc dở trong code.
-- **Scheduler đang chạy** trong cửa sổ PowerShell riêng do người dùng mở bằng `pipeline/scripts/start-scheduler.ps1` (từ 20:47 giờ máy, 2026-12-17; 1 tiến trình). Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
-- Job hằng ngày qua scheduler đã chạy lần đầu (2026-12-18 08:00 giờ máy): store, reviews, ITAD, dbt build thành công (110 test: 109 pass, 1 warn); bước dump lỗi (thiếu `PG_DUMP_PATH`), đã dump tay lúc 16:46: `data/dumps/dt=2026-12-18/core_marts.dump` (2,8 MB, khôi phục thử 0 lỗi). Dữ liệu người chơi: 24 giờ liên tục từ 2026-12-17 09:00 UTC.
+- **Scheduler đang chạy** trong cửa sổ PowerShell riêng do người dùng mở bằng `pipeline/scripts/start-scheduler.ps1` (khởi động lại 16:50 giờ máy, 2026-12-18, đã đọc `PG_DUMP_PATH` từ `.env`; 1 tiến trình). Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
+- Job hằng ngày qua scheduler đã chạy lần đầu (2026-12-18 08:00 giờ máy): store, reviews, ITAD, dbt build thành công (110 test: 109 pass, 1 warn); bước dump lỗi (thiếu `PG_DUMP_PATH`, đã sửa: người dùng điền vào `.env`, scheduler khởi động lại), đã dump tay lúc 16:46: `data/dumps/dt=2026-12-18/core_marts.dump` (2,8 MB, khôi phục thử 0 lỗi). Dữ liệu người chơi: 24 giờ liên tục từ 2026-12-17 09:00 UTC.
 
 ## Quyết định người dùng đã trả lời
 
@@ -93,7 +93,6 @@ Mức: **Cần bạn làm** (việc của người dùng) · **Trung bình** · 
 | Vấn đề | Thuộc | Mức |
 |---|---|---|
 | Mở PR `feature/data` → `integration` (máy không có `gh`; link: `https://github.com/KayMeo/Project-GamePulse/compare/integration...feature/data?expand=1`) | Quy trình | Cần bạn làm |
-| Bước dump trong job hằng ngày 2026-12-18 lỗi: scheduler không thấy `PG_DUMP_PATH`. Điền `PG_DUMP_PATH=D:\PostGre\bin\pg_dump.exe` vào `.env` rồi khởi động lại scheduler (Ctrl+C, chạy lại `start-scheduler.ps1`) | Vận hành | Cần bạn làm |
 | Steam key có thể đã lộ một lần ra console trong spike (logger httpx). Đã chặn; key không nằm trong file hay commit nào. Nên đổi key | Bảo mật | Cần bạn làm |
 | catalog-service: cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi | App | Trung bình |
 | `source_status.dq_tests_failed` đếm cả test warn là lỗi | Data | Nhỏ |
