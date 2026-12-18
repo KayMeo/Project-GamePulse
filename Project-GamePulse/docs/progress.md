@@ -57,7 +57,7 @@ Tiếp theo theo kế hoạch: Phiên 4 – mở rộng (IGDB, SteamSpy, Prefect
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 | Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | `fafa08b` |
-| Bàn giao dữ liệu: kiểm tra dữ liệu + quota, dump 5 schema (custom + plain SQL, nạp thử khớp 44/44 bảng, quyền khớp, dbt build trên bản khôi phục 150 pass/1 warn), `docs/handoff/DATA_HANDOFF.md` | (xem git log) |
+| Bàn giao dữ liệu: kiểm tra dữ liệu + quota, dump 5 schema (custom + plain SQL, nạp thử khớp 44/44 bảng, quyền khớp, dbt build trên bản khôi phục 150 pass/1 warn), `docs/handoff/DATA_HANDOFF.md` | `2591054` |
 
 ## Việc đang làm dở
 
