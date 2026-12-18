@@ -3,7 +3,7 @@
 > Cập nhật sau mỗi bước xong và trước khi dừng. Đọc file này trước khi làm tiếp (kể cả sau khi context bị compact).
 > Kế hoạch các phiên: `docs/data-plan.md` mục 6. Kết quả kiểm tra API: `docs/spike-results.md`.
 
-Cập nhật lần cuối: 2026-12-17
+Cập nhật lần cuối: 2026-12-18
 
 ## Phiên hiện tại
 
@@ -53,6 +53,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
 | Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | `dde82d3` |
 | Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | `517dacb` |
+| Lưu handoff triển khai của App (`docs/handoff/DEPLOYMENT_HANDOFF.md`) | `0e059d0` |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 | Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | `fafa08b` |
@@ -60,7 +61,8 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 ## Việc đang làm dở
 
 - Không có việc dở trong code.
-- **Scheduler đang chạy** trong cửa sổ PowerShell riêng do người dùng mở bằng `pipeline/scripts/start-scheduler.ps1` (từ 20:47 giờ máy, 2026-12-17; 1 tiến trình). Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
+- **Scheduler đang chạy** trong cửa sổ PowerShell riêng do người dùng mở bằng `pipeline/scripts/start-scheduler.ps1` (khởi động lại 16:50 giờ máy, 2026-12-18, đã đọc `PG_DUMP_PATH` từ `.env`; 1 tiến trình). Lịch: người chơi :05, dbt hourly :20, job hằng ngày 01:00 UTC (store → reviews → ITAD → dbt build → dump), retry worker 30 s. Máy phải bật và cửa sổ phải mở.
+- Job hằng ngày qua scheduler đã chạy lần đầu (2026-12-18 08:00 giờ máy): store, reviews, ITAD, dbt build thành công (110 test: 109 pass, 1 warn); bước dump lỗi (thiếu `PG_DUMP_PATH`, đã sửa: người dùng điền vào `.env`, scheduler khởi động lại), đã dump tay lúc 16:46: `data/dumps/dt=2026-12-18/core_marts.dump` (2,8 MB, khôi phục thử 0 lỗi). Dữ liệu người chơi: 24 giờ liên tục từ 2026-12-17 09:00 UTC.
 
 ## Quyết định người dùng đã trả lời
 
@@ -93,12 +95,13 @@ Mức: **Cần bạn làm** (việc của người dùng) · **Trung bình** · 
 |---|---|---|
 | Mở PR `feature/data` → `integration` (máy không có `gh`; link: `https://github.com/KayMeo/Project-GamePulse/compare/integration...feature/data?expand=1`) | Quy trình | Cần bạn làm |
 | Steam key có thể đã lộ một lần ra console trong spike (logger httpx). Đã chặn; key không nằm trong file hay commit nào. Nên đổi key | Bảo mật | Cần bạn làm |
+| Theo `docs/handoff/DEPLOYMENT_HANDOFF.md`: bàn giao dump ban đầu ngoài Git kèm mô tả (phiên bản PostgreSQL, định dạng dump, schema, độ phủ dữ liệu), phối hợp khôi phục với DevOps, xác nhận quota API trước khi bật thu thập theo lịch | Data | Trung bình |
 | catalog-service: cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi | App | Trung bình |
 | `source_status.dq_tests_failed` đếm cả test warn là lỗi | Data | Nhỏ |
 | `source_status.match_rate` `null` cho nguồn Steam | Data | Nhỏ |
+| Handoff ghi DB fixture của App đã đổi `marts.source_status` thành view; hợp đồng `03` và dbt dùng bảng – cần thống nhất trước khi khôi phục dump | App | Nhỏ |
 | Giá thấp nhất chỉ tính trên 2 năm backfill (có thể cao hơn `storeLow` của ITAD) | Data | Nhỏ |
 | Dung lượng raw tăng ~12 MB/ngày (~5–6 GB/năm); có thể lấy appdetails thưa hơn | Vận hành | Nhỏ |
-| Job hằng ngày qua scheduler chưa chạy lần nào; lần đầu 2026-12-18 01:00 UTC | Vận hành | Thông tin |
 | Patch CI analytics chưa kiểm tra `docker build` và chưa chạy workflow trên GitHub | App | Thông tin |
 | Token GitHub trên máy thiếu quyền `workflow` (không cần nữa: CI/CD chuyển cho App qua patch) | Môi trường | Thông tin |
 | `admin.tracked_game` rỗng → pipeline và dbt dùng seed CSV; tự chuyển khi App chạy `import-tracked` | App | Thông tin |
