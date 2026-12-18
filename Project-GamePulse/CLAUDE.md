@@ -8,9 +8,9 @@
 AWS chưa dựng. Pipeline chạy trên máy local, bản gốc lưu ở `data/raw/` (`RAW_STORAGE=local`), lập lịch bằng scheduler đơn giản (APScheduler). Code phải chuyển sang S3/RDS chỉ bằng biến môi trường, không sửa code.
 
 **Máy phần Data (Windows, PowerShell):**
-- **Không dùng Docker** (máy thiếu dung lượng). PostgreSQL 18 cài trực tiếp, port 5432, user `postgres` / `postgres_local`.
+- **Không dùng Docker** (máy thiếu dung lượng). PostgreSQL 18 cài trực tiếp, port 5432, user `postgres` (mật khẩu do người dùng cung cấp trong chat; dùng qua `PGPASSWORD`, **không ghi vào repo**). Công cụ client ở `D:\PostGre\bin` (`psql.exe`, `pg_dump.exe`, `pg_restore.exe`).
 - Database `gamepulse` đã tạo; schema dựng bằng cách chạy lần lượt `infra/db/01..06*.sql` bằng `psql` (xem Lệnh thường dùng). Không gọi `docker compose`.
-- `psql` không nằm trong PATH: đường dẫn do người dùng cung cấp trong prompt; hỏi nếu chưa có.
+- `psql` không nằm trong PATH: dùng đường dẫn đầy đủ ở trên.
 - Python dùng môi trường ảo `pipeline/.venv`. Đường dẫn trong code dùng `pathlib`, không viết cứng `/` hay `\\`.
 - **Không đọc, in hay commit `.env`.** Chỉ nạp bằng python-dotenv. Thiếu key nào thì báo tên biến, không hỏi giá trị.
 - Key hiện có: Steam, ITAD. **Chưa có Twitch/IGDB** → collector IGDB phải tự bỏ qua khi thiếu key (ghi log cảnh báo, không lỗi).
@@ -78,7 +78,7 @@ Tiếng Anh. Mỗi trang xử lý đủ loading / có dữ liệu / rỗng / l�
 
 ```powershell
 # Máy Data (Windows, Postgres 18 cài trực tiếp) – dựng lại schema:
-$env:PGPASSWORD="postgres_local"; $psql="<đường dẫn>\18\bin\psql.exe"
+$env:PGPASSWORD="<mật khẩu postgres>"; $psql="D:\PostGre\bin\psql.exe"
 Get-ChildItem infra\db\0*.sql | Sort-Object Name | ForEach-Object { & $psql -U postgres -d gamepulse -v ON_ERROR_STOP=1 -f $_.FullName }
 ```
 
