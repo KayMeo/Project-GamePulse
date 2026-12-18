@@ -53,6 +53,7 @@ Nhánh `feature/data` đã push, chưa gộp vào `integration` (người dùng:
 | Kiểm tra end-to-end (`docs/e2e-check.md`) | `1bea249` |
 | Giá thấp nhất: bỏ khoảng `regular_price = 0` của game trả phí | `dde82d3` |
 | Giá: ưu tiên ITAD, Steam chỉ khi không có ITAD; chọn deal gói thường khi ITAD có 2 deal Steam | `517dacb` |
+| Lưu handoff triển khai của App (`docs/handoff/DEPLOYMENT_HANDOFF.md`) | (commit kế tiếp) |
 | `pipeline/scripts/start-scheduler.ps1` (chạy scheduler trong cửa sổ riêng) | `60cfbd8` |
 | Mục "Ghi tiến độ" trong CLAUDE.md + file này | `afca3d6` |
 | Dashboard tiến độ (https://claude.ai/artifact/H5XoS1toyWEi3rNfEMAbfv) + `pipeline/scripts/progress_to_json.py` | `fafa08b` |
@@ -94,9 +95,11 @@ Mức: **Cần bạn làm** (việc của người dùng) · **Trung bình** · 
 |---|---|---|
 | Mở PR `feature/data` → `integration` (máy không có `gh`; link: `https://github.com/KayMeo/Project-GamePulse/compare/integration...feature/data?expand=1`) | Quy trình | Cần bạn làm |
 | Steam key có thể đã lộ một lần ra console trong spike (logger httpx). Đã chặn; key không nằm trong file hay commit nào. Nên đổi key | Bảo mật | Cần bạn làm |
+| Theo `docs/handoff/DEPLOYMENT_HANDOFF.md`: bàn giao dump ban đầu ngoài Git kèm mô tả (phiên bản PostgreSQL, định dạng dump, schema, độ phủ dữ liệu), phối hợp khôi phục với DevOps, xác nhận quota API trước khi bật thu thập theo lịch | Data | Trung bình |
 | catalog-service: cột `date` lệch 1 ngày theo múi giờ máy; trả snake_case và số dạng chuỗi | App | Trung bình |
 | `source_status.dq_tests_failed` đếm cả test warn là lỗi | Data | Nhỏ |
 | `source_status.match_rate` `null` cho nguồn Steam | Data | Nhỏ |
+| Handoff ghi DB fixture của App đã đổi `marts.source_status` thành view; hợp đồng `03` và dbt dùng bảng – cần thống nhất trước khi khôi phục dump | App | Nhỏ |
 | Giá thấp nhất chỉ tính trên 2 năm backfill (có thể cao hơn `storeLow` của ITAD) | Data | Nhỏ |
 | Dung lượng raw tăng ~12 MB/ngày (~5–6 GB/năm); có thể lấy appdetails thưa hơn | Vận hành | Nhỏ |
 | Patch CI analytics chưa kiểm tra `docker build` và chưa chạy workflow trên GitHub | App | Thông tin |
