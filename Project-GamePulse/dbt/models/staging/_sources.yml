@@ -1,0 +1,44 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Bản gốc response API, chỉ thêm (pipeline ghi).
+    loaded_at_field: fetched_at
+    tables:
+      - name: api_response
+      # Cùng bảng, lọc theo endpoint – chỉ dùng cho `dbt source freshness`.
+      - name: players_feed
+        identifier: api_response
+        config:
+          freshness:
+            warn_after: {count: 3, period: hour}
+            error_after: {count: 6, period: hour}
+            filter: "source = 'steam_web_api' and endpoint = 'current_players'"
+      - name: reviews_feed
+        identifier: api_response
+        config:
+          freshness:
+            warn_after: {count: 36, period: hour}
+            error_after: {count: 72, period: hour}
+            filter: "source = 'steam_reviews' and endpoint = 'app_reviews'"
+      - name: prices_feed
+        identifier: api_response
+        config:
+          freshness:
+            warn_after: {count: 36, period: hour}
+            error_after: {count: 72, period: hour}
+            filter: "source = 'itad' and endpoint = 'prices'"
+
+  - name: admin
+    schema: admin
+    description: Bảng do Admin Dashboard quản lý; pipeline/dbt chỉ đọc.
+    tables:
+      - name: tracked_game
+
+  - name: ops
+    schema: ops
+    description: Nhật ký lần chạy pipeline và kết quả kiểm tra chất lượng.
+    tables:
+      - name: pipeline_run
+      - name: data_quality_result

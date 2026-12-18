@@ -1,0 +1,33 @@
+{
+ "_meta": {
+  "url": "https://api.isthereanydeal.com/games/history/v2?id=018d937f-19a5-7057-bb6d-314d586e6dbc&country=US&shops=61&since=2024-12-17T09%3A42%3A57Z",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:57.566111+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "since=2024-12-17T09:42:57Z"
+ },
+ "payload": [
+  {
+   "timestamp": "2024-12-17T10:42:57+01:00",
+   "shop": {
+    "id": 61,
+    "name": "Steam"
+   },
+   "deal": {
+    "price": {
+     "amount": 0,
+     "amountInt": 0,
+     "currency": "USD"
+    },
+    "regular": {
+     "amount": 0,
+     "amountInt": 0,
+     "currency": "USD"
+    },
+    "cut": 0
+   }
+  }
+ ]
+}

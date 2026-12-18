@@ -1,0 +1,111 @@
+name: CI Services
+
+on:
+  pull_request:
+    paths:
+      - "Project-GamePulse/services/**"
+      - "Project-GamePulse/infra/db/**"
+      - "Project-GamePulse/package*.json"
+      - "Project-GamePulse/tsconfig.base.json"
+      - "Project-GamePulse/**/package.json"
+      - ".github/workflows/ci-services.yml"
+  push:
+    branches: [main, integration]
+    paths:
+      - "Project-GamePulse/services/**"
+      - "Project-GamePulse/infra/db/**"
+      - "Project-GamePulse/package*.json"
+      - "Project-GamePulse/tsconfig.base.json"
+      - "Project-GamePulse/**/package.json"
+      - ".github/workflows/ci-services.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Project-GamePulse/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --workspace=services/catalog --include-workspace-root=false
+
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high --workspace=services/catalog
+
+      - name: Build Catalog
+        run: npm run build -w services/catalog
+
+      - name: Unit tests
+        run: npx vitest run tests/unit
+        working-directory: Project-GamePulse/services/catalog
+
+  admin:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Project-GamePulse/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --workspace=services/admin --include-workspace-root=false
+
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high --workspace=services/admin
+
+      - name: Build Admin
+        run: npm run build -w services/admin
+
+      - name: Admin tests
+        run: npm run test -w services/admin
+
+  analytics:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Project-GamePulse/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --workspace=services/analytics --include-workspace-root=false
+
+      - name: Dependency vulnerability scan
+        run: npm audit --omit=dev --audit-level=high --workspace=services/analytics
+
+      - name: Build Analytics
+        run: npm run build -w services/analytics
+
+      - name: Unit tests
+        run: npx vitest run tests/unit
+        working-directory: Project-GamePulse/services/analytics

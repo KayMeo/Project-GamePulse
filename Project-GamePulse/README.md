@@ -40,11 +40,15 @@ npm install                                # cài dependency cho services/* và 
 
 Kết nối database local: xem `infra/db/README.md`.
 
+## Admin Dashboard
+
+`services/admin` (API) + `admin-ui` (Vue). Cài đặt, cấu hình, migration, tạo tài khoản, chạy và test: xem [`services/admin/README.md`](services/admin/README.md).
+
 ## Quy tắc chung
 
 1. **Không import chéo** giữa `services/catalog` và `services/analytics`. Chỉ dùng chung cấu hình (`tsconfig.base.json`, Prettier).
 2. **Bảng `marts` là hợp đồng** giữa Data và App. Đổi tên/xoá/đổi kiểu cột phải báo trước.
-3. **Backend chỉ đọc database**, không ghi. Chỉ pipeline/dbt được ghi.
+3. **Backend chỉ đọc database**, không ghi. Chỉ pipeline/dbt được ghi. Ngoại lệ đã duyệt: `services/admin` ghi vào schema `admin` (xem `services/admin/README.md`).
 4. **Không commit `.env`** hay bất kỳ secret nào.
 5. **Không chi tiền thật**: chỉ dùng dịch vụ miễn phí và AWS credit.
 

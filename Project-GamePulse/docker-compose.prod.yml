@@ -1,0 +1,118 @@
+services:
+  gateway:
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-gateway:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      catalog:
+        condition: service_healthy
+      admin:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  catalog:
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-catalog:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_CATALOG: ${DATABASE_URL_CATALOG}
+      CATALOG_PORT: 3001
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  admin:
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-admin:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN}
+      ADMIN_PORT: 3003
+      DB_POOL_MAX: ${DB_POOL_MAX:-5}
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-8}
+      CATALOG_HEALTH_URL: http://catalog:3001/health
+      ANALYTICS_HEALTH_URL: http://analytics:3002/health
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  analytics:
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-analytics:latest
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_ANALYTICS: ${DATABASE_URL_ANALYTICS}
+      ANALYTICS_PORT: 3002
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
+      DB_POOL_MAX: ${DB_POOL_MAX:-5}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  pipeline:
+    profiles: ["collection"]
+    image: ghcr.io/${GHCR_OWNER}/gamepulse-pipeline:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL_PIPELINE: ${DATABASE_URL_PIPELINE}
+      DBT_TARGET: prod
+      RAW_STORAGE: ${RAW_STORAGE:-local}
+      LOCAL_RAW_DIR: /app/data/raw
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      STEAM_API_KEY: ${STEAM_API_KEY:-}
+      ITAD_API_KEY: ${ITAD_API_KEY:-}
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
+    volumes:
+      - pipeline_data:/app/data
+      - pipeline_logs:/app/pipeline/logs
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 120s
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pipeline_data:
+  pipeline_logs:

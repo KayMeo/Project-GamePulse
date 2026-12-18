@@ -1,0 +1,16 @@
+{
+ "_meta": {
+  "url": "https://store.steampowered.com/api/appdetails?appids=999999999&cc=us",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:45.881124+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "appid không tồn tại"
+ },
+ "payload": {
+  "999999999": {
+   "success": false
+  }
+ }
+}

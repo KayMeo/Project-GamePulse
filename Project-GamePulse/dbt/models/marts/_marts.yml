@@ -1,0 +1,638 @@
+version: 2
+models:
+- name: game_summary
+  description: 1 dòng / game đang theo dõi. Nguồn chính cho Discovery, Game Detail, Compare.
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: steam_appid
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: slug
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: release_date
+    data_type: date
+  - name: is_free
+    data_type: boolean
+    constraints:
+    - type: not_null
+  - name: header_image_url
+    data_type: text
+  - name: tracking_group
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: genres_steam
+    data_type: text[]
+    constraints:
+    - type: not_null
+  - name: genres_igdb
+    data_type: text[]
+    constraints:
+    - type: not_null
+  - name: developers
+    data_type: text[]
+    constraints:
+    - type: not_null
+  - name: publishers
+    data_type: text[]
+    constraints:
+    - type: not_null
+  - name: supports_windows
+    data_type: boolean
+  - name: supports_mac
+    data_type: boolean
+  - name: supports_linux
+    data_type: boolean
+  - name: consoles
+    data_type: text[]
+    constraints:
+    - type: not_null
+  - name: currency
+    data_type: char(3)
+  - name: current_price
+    data_type: numeric(10,2)
+    data_tests: &id001
+    - non_negative
+  - name: regular_price
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: discount_pct
+    data_type: smallint
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  - name: historical_low
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: is_at_historical_low
+    data_type: boolean
+  - name: best_store
+    data_type: text
+  - name: best_store_price
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: current_players
+    data_type: integer
+    data_tests: *id001
+  - name: avg_players_24h
+    data_type: numeric(12,2)
+    data_tests: *id001
+  - name: peak_players_24h
+    data_type: integer
+    data_tests: *id001
+  - name: avg_players_7d
+    data_type: numeric(12,2)
+    data_tests: *id001
+  - name: player_growth_7d
+    data_type: numeric(8,4)
+    description: NULL nếu < 14 ngày dữ liệu
+  - name: review_total
+    data_type: integer
+    data_tests: *id001
+  - name: review_positive
+    data_type: integer
+    data_tests: *id001
+  - name: review_negative
+    data_type: integer
+    data_tests: *id001
+  - name: review_positive_ratio
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: review_wilson_score
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: review_score_desc
+    data_type: text
+  - name: review_velocity_7d
+    data_type: numeric(10,2)
+    description: NULL nếu chưa có bản ghi 7 ngày trước
+  - name: critic_score
+    data_type: numeric(5,2)
+  - name: critic_score_source
+    data_type: text
+  - name: owners_min
+    data_type: bigint
+  - name: owners_max
+    data_type: bigint
+  - name: data_as_of
+    data_type: timestamptz
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+  - type: unique
+    columns:
+    - steam_appid
+  - type: unique
+    columns:
+    - slug
+- name: game_daily_players
+  description: 1 game × 1 ngày UTC; không nội suy giờ thiếu.
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: date
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: avg_players
+    data_type: numeric(12,2)
+    data_tests: *id001
+  - name: peak_players
+    data_type: integer
+    data_tests: *id001
+  - name: min_players
+    data_type: integer
+    data_tests: *id001
+  - name: snapshot_count
+    data_type: smallint
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 24
+  - name: coverage_ratio
+    data_type: numeric(5,4)
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - date
+  data_tests:
+  - unique:
+      arguments:
+        column_name: game_id::text || '|' || date::text
+- name: game_daily_price
+  description: 1 game × store × vùng × ngày, trải từ fact_price_history.
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: store_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: store_name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: country_code
+    data_type: char(2)
+    constraints:
+    - type: not_null
+  - name: date
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: currency
+    data_type: char(3)
+    constraints:
+    - type: not_null
+  - name: price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: regular_price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: discount_pct
+    data_type: smallint
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - store_id
+    - country_code
+    - date
+  data_tests:
+  - unique:
+      arguments:
+        column_name: game_id::text || '|' || store_id::text || '|' || country_code::text || '|' || date::text
+- name: genre_daily_trends
+  description: 1 thể loại × 1 ngày; game tính vào mọi thể loại (D-039).
+  columns:
+  - name: taxonomy
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: genre_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: genre_name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: date
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: games_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: player_volume
+    data_type: numeric(14,2)
+    data_tests: *id001
+  - name: player_reach
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: median_game_players
+    data_type: numeric(12,2)
+    data_tests: *id001
+  - name: growth_7d
+    data_type: numeric(8,4)
+    description: NULL nếu < 14 ngày dữ liệu
+  constraints:
+  - type: primary_key
+    columns:
+    - taxonomy
+    - genre_id
+    - date
+  data_tests:
+  - unique:
+      arguments:
+        column_name: taxonomy::text || '|' || genre_id::text || '|' || date::text
+- name: genre_price_stats
+  description: '1 thể loại: phân bố giá gốc game trả phí.'
+  columns:
+  - name: taxonomy
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: genre_name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: games_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: paid_games_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: price_min
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: price_p25
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: price_median
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: price_p75
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: price_max
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: on_sale_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: avg_discount_on_sale
+    data_type: numeric(5,2)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  - name: median_positive_ratio
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  constraints:
+  - type: primary_key
+    columns:
+    - taxonomy
+    - genre_name
+  data_tests:
+  - unique:
+      arguments:
+        column_name: taxonomy::text || '|' || genre_name::text
+- name: price_buckets
+  description: Histogram giá hiện tại và mức giảm.
+  columns:
+  - name: bucket_type
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: bucket_type in ('price', 'discount')
+  - name: bucket_label
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: bucket_min
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+  - name: bucket_max
+    data_type: numeric(10,2)
+    description: NULL = không giới hạn trên
+  - name: games_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  constraints:
+  - type: primary_key
+    columns:
+    - bucket_type
+    - bucket_label
+  data_tests:
+  - unique:
+      arguments:
+        column_name: bucket_type::text || '|' || bucket_label::text
+- name: top_discounts
+  description: Top 100 game giảm giá.
+  columns:
+  - name: rank
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: store_name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: currency
+    data_type: char(3)
+    constraints:
+    - type: not_null
+  - name: current_price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: regular_price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: discount_pct
+    data_type: smallint
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 1
+          max_value: 100
+  - name: historical_low
+    data_type: numeric(10,2)
+    data_tests: *id001
+  - name: is_at_historical_low
+    data_type: boolean
+  - name: review_positive_ratio
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  constraints:
+  - type: primary_key
+    columns:
+    - rank
+- name: platform_summary
+  description: '% game theo dõi hỗ trợ mỗi nền tảng.'
+  columns:
+  - name: platform_code
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: platform_name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: platform_type
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: games_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: share_pct
+    data_type: numeric(5,2)
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  constraints:
+  - type: primary_key
+    columns:
+    - platform_code
+- name: store_price_gap
+  description: So giá các store với Steam.
+  columns:
+  - name: store_name
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: games_listed
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: games_cheaper_than_steam
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests: *id001
+  - name: pct_cheaper
+    data_type: numeric(5,2)
+    constraints:
+    - type: not_null
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  - name: avg_gap_pct
+    data_type: numeric(6,2)
+  constraints:
+  - type: primary_key
+    columns:
+    - store_name
+- name: source_status
+  description: Trạng thái từng nguồn (trang Data Sources).
+  columns:
+  - name: source
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: last_success_at
+    data_type: timestamptz
+  - name: freshness_threshold
+    data_type: interval
+    constraints:
+    - type: not_null
+  - name: status
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: status in ('ok', 'stale', 'failing')
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - ok
+          - stale
+          - failing
+  - name: records_last_run
+    data_type: integer
+  - name: match_rate
+    data_type: numeric(5,4)
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: dq_tests_passed
+    data_type: integer
+  - name: dq_tests_failed
+    data_type: integer
+  constraints:
+  - type: primary_key
+    columns:
+    - source
+- name: mart_metric_catalog
+  description: marts.metric_catalog – danh mục chỉ số (từ seed).
+  columns:
+  - name: metric_code
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: label
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: label in ('provided', 'derived', 'estimated')
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - provided
+          - derived
+          - estimated
+  - name: source
+    data_type: text
+  - name: formula
+    data_type: text
+  - name: min_data
+    data_type: text
+  constraints:
+  - type: primary_key
+    columns:
+    - metric_code

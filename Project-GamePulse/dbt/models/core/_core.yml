@@ -1,0 +1,654 @@
+version: 2
+models:
+- name: dim_source
+  description: Nguồn dữ liệu và câu ghi công.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: source_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: code
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: url
+    data_type: text
+  - name: attribution_text
+    data_type: text
+  - name: license_note
+    data_type: text
+  constraints:
+  - type: primary_key
+    columns:
+    - source_id
+- name: dim_game
+  description: 1 dòng / game theo dõi. game_id = steam_appid.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: steam_appid
+    data_type: integer
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: slug
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: release_date
+    data_type: date
+  - name: is_free
+    data_type: boolean
+    constraints:
+    - type: not_null
+  - name: is_available
+    data_type: boolean
+    description: false khi bị gỡ khỏi store
+    constraints:
+    - type: not_null
+  - name: short_description
+    data_type: text
+  - name: header_image_url
+    data_type: text
+  - name: tracking_group
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: tracking_group in ('top_reviews', 'new_release')
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - top_reviews
+          - new_release
+  - name: tracked_since
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: is_active
+    data_type: boolean
+    description: Lấy từ admin.tracked_game khi có dữ liệu
+    constraints:
+    - type: not_null
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  - &id001
+    name: _loaded_at
+    data_type: timestamptz
+    constraints:
+    - type: not_null
+  - &id002
+    name: _run_id
+    data_type: uuid
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+- name: game_source_map
+  description: Ghép game với nguồn ngoài (match_method, confidence).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: source
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: source_game_id
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: match_method
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: match_method in ('id_link', 'lookup', 'fuzzy_name', 'manual')
+  - name: confidence
+    data_type: numeric(3,2)
+    constraints:
+    - type: not_null
+    - type: check
+      expression: confidence between 0 and 1
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: matched_at
+    data_type: timestamptz
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - source
+    - source_game_id
+- name: dim_genre
+  description: 'Thể loại; taxonomy steam: genre_id = id Steam.'
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: genre_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: taxonomy
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: taxonomy in ('steam', 'igdb')
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - genre_id
+  data_tests:
+  - unique:
+      arguments:
+        column_name: taxonomy || '|' || name
+- name: bridge_game_genre
+  description: Game × thể loại (một game thuộc mọi thể loại của nó).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: genre_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_genre')
+          field: genre_id
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - genre_id
+- name: dim_tag
+  description: Tag SteamSpy (Phiên 4, hiện rỗng).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: tag_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - tag_id
+- name: bridge_game_tag
+  description: Game × tag theo ngày (Phiên 4, hiện rỗng).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: tag_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: votes
+    data_type: integer
+  - name: snapshot_date
+    data_type: date
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - tag_id
+    - snapshot_date
+- name: dim_company
+  description: Công ty (developer/publisher từ Steam).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: company_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: igdb_company_id
+    data_type: bigint
+  constraints:
+  - type: primary_key
+    columns:
+    - company_id
+- name: bridge_game_company
+  description: Game × công ty × vai trò.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: company_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_company')
+          field: company_id
+  - name: role
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: role in ('developer', 'publisher')
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - company_id
+    - role
+- name: dim_platform
+  description: Nền tảng.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: platform_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: code
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+  - name: platform_type
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: platform_type in ('pc_os', 'console', 'handheld')
+  constraints:
+  - type: primary_key
+    columns:
+    - platform_id
+- name: bridge_game_platform
+  description: Game × nền tảng.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: platform_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_platform')
+          field: platform_id
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - platform_id
+- name: dim_store
+  description: Cửa hàng; store_id = id shop ITAD.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: store_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: name
+    data_type: text
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: itad_shop_id
+    data_type: integer
+    data_tests:
+    - unique
+  constraints:
+  - type: primary_key
+    columns:
+    - store_id
+- name: fact_player_snapshot
+  description: 1 game × 1 giờ (UTC). Lỗi khi lấy → không có dòng.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: observed_at
+    data_type: timestamptz
+    constraints:
+    - type: not_null
+  - name: player_count
+    data_type: integer
+    constraints:
+    - type: not_null
+    - type: check
+      expression: player_count >= 0
+    data_tests:
+    - non_negative
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  - *id001
+  - *id002
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - observed_at
+- name: fact_price_history
+  description: SCD Type 2 giá; valid_to null = giá hiện tại.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: price_history_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - unique
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: store_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_store')
+          field: store_id
+  - name: country_code
+    data_type: char(2)
+    constraints:
+    - type: not_null
+  - name: currency
+    data_type: char(3)
+    constraints:
+    - type: not_null
+  - name: price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    - type: check
+      expression: price >= 0
+    data_tests:
+    - non_negative
+  - name: regular_price
+    data_type: numeric(10,2)
+    constraints:
+    - type: not_null
+    - type: check
+      expression: regular_price >= 0
+    data_tests:
+    - non_negative
+  - name: discount_pct
+    data_type: smallint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: discount_pct between 0 and 100
+    data_tests:
+    - value_between:
+        arguments:
+          min_value: 0
+          max_value: 100
+  - name: valid_from
+    data_type: timestamptz
+    constraints:
+    - type: not_null
+  - name: valid_to
+    data_type: timestamptz
+  - name: is_current
+    data_type: boolean
+    constraints:
+    - type: not_null
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  - *id001
+  - *id002
+  constraints:
+  - type: primary_key
+    columns:
+    - price_history_id
+- name: fact_review_snapshot
+  description: '1 game × 1 ngày. D-040: tổng từ GetItems, positive/negative từ GetAppReviews.'
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: snapshot_date
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: total_positive
+    data_type: integer
+    constraints:
+    - type: not_null
+    - type: check
+      expression: total_positive >= 0
+  - name: total_negative
+    data_type: integer
+    constraints:
+    - type: not_null
+    - type: check
+      expression: total_negative >= 0
+  - name: total_reviews
+    data_type: integer
+    constraints:
+    - type: not_null
+    - type: check
+      expression: total_reviews >= 0
+  - name: review_score
+    data_type: smallint
+  - name: review_score_desc
+    data_type: text
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  - *id001
+  - *id002
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - snapshot_date
+- name: fact_critic_score
+  description: Điểm phê bình (Steam metacritic; IGDB Phiên 4).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_game')
+          field: game_id
+  - name: score_source
+    data_type: text
+    constraints:
+    - type: not_null
+    - type: check
+      expression: score_source in ('steam_metacritic', 'igdb_aggregated')
+  - name: score
+    data_type: numeric(5,2)
+    constraints:
+    - type: not_null
+  - name: score_count
+    data_type: integer
+  - name: snapshot_date
+    data_type: date
+    constraints:
+    - type: not_null
+  - *id001
+  - *id002
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - score_source
+    - snapshot_date
+- name: fact_owner_estimate
+  description: Ước tính owners SteamSpy (Phiên 4, hiện rỗng).
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: game_id
+    data_type: bigint
+    constraints:
+    - type: not_null
+  - name: snapshot_date
+    data_type: date
+    constraints:
+    - type: not_null
+  - name: owners_min
+    data_type: bigint
+  - name: owners_max
+    data_type: bigint
+  - name: _source
+    data_type: text
+    constraints:
+    - type: not_null
+  - *id001
+  - *id002
+  constraints:
+  - type: primary_key
+    columns:
+    - game_id
+    - snapshot_date

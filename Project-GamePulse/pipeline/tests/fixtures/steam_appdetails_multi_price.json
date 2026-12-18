@@ -1,0 +1,60 @@
+{
+ "_meta": {
+  "url": "https://store.steampowered.com/api/appdetails?appids=730%2C570%2C1091500%2C1245620%2C413150&cc=us&filters=price_overview",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:44.380530+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "nhiều appid + filters=price_overview"
+ },
+ "payload": {
+  "730": {
+   "success": true,
+   "data": []
+  },
+  "570": {
+   "success": true,
+   "data": []
+  },
+  "1091500": {
+   "success": true,
+   "data": {
+    "price_overview": {
+     "currency": "USD",
+     "initial": 5999,
+     "final": 5999,
+     "discount_percent": 0,
+     "initial_formatted": "",
+     "final_formatted": "$59.99"
+    }
+   }
+  },
+  "1245620": {
+   "success": true,
+   "data": {
+    "price_overview": {
+     "currency": "USD",
+     "initial": 5999,
+     "final": 5999,
+     "discount_percent": 0,
+     "initial_formatted": "",
+     "final_formatted": "$59.99"
+    }
+   }
+  },
+  "413150": {
+   "success": true,
+   "data": {
+    "price_overview": {
+     "currency": "USD",
+     "initial": 1499,
+     "final": 1499,
+     "discount_percent": 0,
+     "initial_formatted": "",
+     "final_formatted": "$14.99"
+    }
+   }
+  }
+ }
+}

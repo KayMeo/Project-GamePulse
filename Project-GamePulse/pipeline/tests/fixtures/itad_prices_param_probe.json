@@ -1,0 +1,65 @@
+{
+ "_meta": {
+  "url": "https://api.isthereanydeal.com/games/prices/v3?country=US&shops=61&deals=false",
+  "status": 200,
+  "attempts": 1,
+  "fetched_at": "2026-12-17T09:42:56.929907+00:00",
+  "rate_headers": null,
+  "error": null,
+  "note": "thử thêm deals=false"
+ },
+ "payload": [
+  {
+   "id": "018d937f-7851-7004-b780-3f657a301f9a",
+   "historyLow": {
+    "all": {
+     "amount": 3.74,
+     "amountInt": 374,
+     "currency": "USD"
+    },
+    "y1": null,
+    "m3": null
+   },
+   "deals": [
+    {
+     "shop": {
+      "id": 61,
+      "name": "Steam"
+     },
+     "price": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "regular": {
+      "amount": 0,
+      "amountInt": 0,
+      "currency": "USD"
+     },
+     "cut": 0,
+     "voucher": null,
+     "storeLow": {
+      "amount": 3.74,
+      "amountInt": 374,
+      "currency": "USD"
+     },
+     "flag": "H",
+     "drm": [],
+     "platforms": [
+      {
+       "id": 1,
+       "name": "Windows"
+      },
+      {
+       "id": 3,
+       "name": "Linux"
+      }
+     ],
+     "timestamp": "2025-12-18T20:47:12+01:00",
+     "expiry": null,
+     "url": "https://itad.link/018d9386-426b-700b-8e56-f1d886e02e29/?app=8r6v0r"
+    }
+   ]
+  }
+ ]
+}

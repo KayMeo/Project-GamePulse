@@ -2,14 +2,26 @@
 .env
 .env.*
 !.env.example
+!.env.prod.example
 *.pem
 dbt/profiles.yml
 
 # Node
 node_modules/
 dist/
+coverage/
 *.tsbuildinfo
 npm-debug.log*
+
+# Logs
+*.log
+logs/
+
+# Build output & cache
+.cache/
+.vite/
+.eslintcache
+.ruff_cache/
 
 # Python
 __pycache__/
@@ -24,8 +36,10 @@ dbt/target/
 dbt/dbt_packages/
 dbt/logs/
 
-# Data / dumps (không commit dữ liệu)
+# Data / dumps
 *.dump
+*.backup
+*.sql.gz
 *.ndjson
 *.ndjson.gz
 data/
@@ -36,3 +50,26 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Temporary files
+tmp/
+temp/
+dbt/.user.yml
+
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+
+data/
+pipeline/data/
+pipeline/logs/
+
+dbt/target/
+dbt/logs/
+dbt/profiles.yml
+
+**/*.dump
+**/.env
+**/.env.*

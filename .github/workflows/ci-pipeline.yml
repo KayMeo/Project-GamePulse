@@ -1,0 +1,53 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "Project-GamePulse/pipeline/**"
+      - "Project-GamePulse/dbt/**"
+      - "Project-GamePulse/.dockerignore"
+      - ".github/workflows/ci-pipeline.yml"
+  push:
+    branches: [main, integration]
+    paths:
+      - "Project-GamePulse/pipeline/**"
+      - "Project-GamePulse/dbt/**"
+      - "Project-GamePulse/.dockerignore"
+      - ".github/workflows/ci-pipeline.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-audit:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: Project-GamePulse/pipeline
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -e ".[dev,dbt]" pip-audit
+
+      - name: Lint
+        run: ruff check src tests
+
+      - name: Test
+        run: pytest -q
+
+      - name: Validate dbt project
+        run: |
+          cp ../dbt/profiles.yml.example ../dbt/profiles.yml
+          dbt parse --project-dir ../dbt --profiles-dir ../dbt
+
+      - name: Dependency vulnerability scan
+        run: pip-audit

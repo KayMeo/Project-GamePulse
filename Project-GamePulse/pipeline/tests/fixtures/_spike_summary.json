@@ -1,0 +1,296 @@
+{
+ "timings_s": {
+  "current_players_5": 1.6018718000268564,
+  "steamspy_5": 4.269403400016017,
+  "steamspy_all_page0": 1.1908442999701947
+ },
+ "calls": [
+  {
+   "name": "steam_current_players_730",
+   "status": 200,
+   "error": null,
+   "bytes": 351,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_570",
+   "status": 200,
+   "error": null,
+   "bytes": 351,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 354,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_1245620",
+   "status": 200,
+   "error": null,
+   "bytes": 354,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_413150",
+   "status": 200,
+   "error": null,
+   "bytes": 353,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_invalid_999999999",
+   "status": 404,
+   "error": "HTTP 404",
+   "bytes": 359,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_invalid_1245621",
+   "status": 404,
+   "error": "HTTP 404",
+   "bytes": 357,
+   "headers": null
+  },
+  {
+   "name": "steam_current_players_nokey_730",
+   "status": 200,
+   "error": null,
+   "bytes": 372,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_730",
+   "status": 200,
+   "error": null,
+   "bytes": 21479,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_570",
+   "status": 200,
+   "error": null,
+   "bytes": 18041,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 43444,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_1245620",
+   "status": 200,
+   "error": null,
+   "bytes": 35659,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_413150",
+   "status": 200,
+   "error": null,
+   "bytes": 26326,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_multi",
+   "status": 400,
+   "error": "HTTP 400",
+   "bytes": 301,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_multi_price",
+   "status": 200,
+   "error": null,
+   "bytes": 1239,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_invalid",
+   "status": 200,
+   "error": null,
+   "bytes": 337,
+   "headers": null
+  },
+  {
+   "name": "steam_appdetails_dlc_2778580",
+   "status": 200,
+   "error": null,
+   "bytes": 22220,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_730",
+   "status": 200,
+   "error": null,
+   "bytes": 21293,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_570",
+   "status": 200,
+   "error": null,
+   "bytes": 3671,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 36880,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_1245620",
+   "status": 200,
+   "error": null,
+   "bytes": 26108,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_413150",
+   "status": 200,
+   "error": null,
+   "bytes": 22652,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_nokey_730",
+   "status": 200,
+   "error": null,
+   "bytes": 21258,
+   "headers": null
+  },
+  {
+   "name": "steam_reviews_steam_purchase_730",
+   "status": 200,
+   "error": null,
+   "bytes": 21309,
+   "headers": null
+  },
+  {
+   "name": "steam_appreviews_legacy_730",
+   "status": 200,
+   "error": "non-JSON response",
+   "bytes": 1138468,
+   "headers": null
+  },
+  {
+   "name": "itad_lookup",
+   "status": 200,
+   "error": null,
+   "bytes": 548,
+   "headers": null
+  },
+  {
+   "name": "itad_prices",
+   "status": 200,
+   "error": null,
+   "bytes": 5742,
+   "headers": null
+  },
+  {
+   "name": "itad_prices_param_probe",
+   "status": 200,
+   "error": null,
+   "bytes": 1284,
+   "headers": null
+  },
+  {
+   "name": "itad_history_730",
+   "status": 200,
+   "error": null,
+   "bytes": 692,
+   "headers": null
+  },
+  {
+   "name": "itad_history_570",
+   "status": 200,
+   "error": null,
+   "bytes": 692,
+   "headers": null
+  },
+  {
+   "name": "itad_history_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 13379,
+   "headers": null
+  },
+  {
+   "name": "itad_history_1245620",
+   "status": 200,
+   "error": null,
+   "bytes": 4131,
+   "headers": null
+  },
+  {
+   "name": "itad_history_413150",
+   "status": 200,
+   "error": null,
+   "bytes": 7542,
+   "headers": null
+  },
+  {
+   "name": "itad_history_default_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 2725,
+   "headers": null
+  },
+  {
+   "name": "itad_prices_nokey",
+   "status": 403,
+   "error": "HTTP 403",
+   "bytes": 351,
+   "headers": null
+  },
+  {
+   "name": "steamspy_appdetails_730",
+   "status": 200,
+   "error": null,
+   "bytes": 1556,
+   "headers": null
+  },
+  {
+   "name": "steamspy_appdetails_570",
+   "status": 200,
+   "error": null,
+   "bytes": 1537,
+   "headers": null
+  },
+  {
+   "name": "steamspy_appdetails_1091500",
+   "status": 200,
+   "error": null,
+   "bytes": 1450,
+   "headers": null
+  },
+  {
+   "name": "steamspy_appdetails_1245620",
+   "status": 200,
+   "error": null,
+   "bytes": 1454,
+   "headers": null
+  },
+  {
+   "name": "steamspy_appdetails_413150",
+   "status": 200,
+   "error": null,
+   "bytes": 1355,
+   "headers": null
+  },
+  {
+   "name": "steamspy_all_page0",
+   "status": 200,
+   "error": null,
+   "bytes": 9730,
+   "headers": null
+  }
+ ]
+}

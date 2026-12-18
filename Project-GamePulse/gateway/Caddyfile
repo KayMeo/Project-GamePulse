@@ -7,6 +7,9 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options DENY
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
 	}
 
 	handle_path /api/catalog/* {
@@ -15,6 +18,18 @@
 
 	handle_path /api/analytics/* {
 		reverse_proxy analytics:3002
+	}
+
+	# Admin Dashboard (services/admin + admin-ui)
+	handle_path /api/admin/* {
+		reverse_proxy admin:3003
+	}
+
+	redir /admin /admin/
+	handle_path /admin/* {
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
 	}
 
 	handle {
