@@ -1,3 +1,10 @@
+x-awslogs: &awslogs
+  driver: awslogs
+  options:
+    awslogs-region: ${AWS_REGION:-ap-southeast-2}
+    awslogs-group: /gamepulse/prod
+    awslogs-create-group: "true"
+
 services:
   gateway:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-gateway:latest
@@ -17,12 +24,21 @@ services:
         condition: service_healthy
       analytics:
         condition: service_healthy
+    logging:
+      <<: *awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-southeast-2}
+        awslogs-group: /gamepulse/prod
+        awslogs-create-group: "true"
+        awslogs-stream-prefix: gateway
     security_opt:
       - no-new-privileges:true
 
   catalog:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-catalog:latest
     restart: unless-stopped
+    volumes:
+      - ./infra/aws/rds-global-bundle.pem:/etc/ssl/certs/rds-ca.pem:ro
     environment:
       NODE_ENV: production
       DATABASE_URL_CATALOG: ${DATABASE_URL_CATALOG}
@@ -33,6 +49,13 @@ services:
     read_only: true
     cap_drop:
       - ALL
+    logging:
+      <<: *awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-southeast-2}
+        awslogs-group: /gamepulse/prod
+        awslogs-create-group: "true"
+        awslogs-stream-prefix: catalog
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -44,6 +67,8 @@ services:
   admin:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-admin:latest
     restart: unless-stopped
+    volumes:
+      - ./infra/aws/rds-global-bundle.pem:/etc/ssl/certs/rds-ca.pem:ro
     environment:
       NODE_ENV: production
       DATABASE_URL_ADMIN: ${DATABASE_URL_ADMIN}
@@ -56,6 +81,13 @@ services:
     read_only: true
     cap_drop:
       - ALL
+    logging:
+      <<: *awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-southeast-2}
+        awslogs-group: /gamepulse/prod
+        awslogs-create-group: "true"
+        awslogs-stream-prefix: admin
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -67,6 +99,8 @@ services:
   analytics:
     image: ghcr.io/${GHCR_OWNER}/gamepulse-analytics:latest
     restart: unless-stopped
+    volumes:
+      - ./infra/aws/rds-global-bundle.pem:/etc/ssl/certs/rds-ca.pem:ro
     environment:
       NODE_ENV: production
       DATABASE_URL_ANALYTICS: ${DATABASE_URL_ANALYTICS}
@@ -79,6 +113,13 @@ services:
     read_only: true
     cap_drop:
       - ALL
+    logging:
+      <<: *awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-southeast-2}
+        awslogs-group: /gamepulse/prod
+        awslogs-create-group: "true"
+        awslogs-stream-prefix: analytics
     security_opt:
       - no-new-privileges:true
     healthcheck:
@@ -94,10 +135,10 @@ services:
     environment:
       DATABASE_URL_PIPELINE: ${DATABASE_URL_PIPELINE}
       DBT_TARGET: prod
-      RAW_STORAGE: ${RAW_STORAGE:-local}
+      RAW_STORAGE: ${RAW_STORAGE:-s3}
       LOCAL_RAW_DIR: /app/data/raw
-      S3_BUCKET: ${S3_BUCKET:-}
-      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-gamepulse-data-prod}
+      AWS_REGION: ${AWS_REGION:-ap-southeast-2}
       STEAM_API_KEY: ${STEAM_API_KEY:-}
       ITAD_API_KEY: ${ITAD_API_KEY:-}
       TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
@@ -105,6 +146,14 @@ services:
     volumes:
       - pipeline_data:/app/data
       - pipeline_logs:/app/pipeline/logs
+      - ./infra/aws/rds-global-bundle.pem:/etc/ssl/certs/rds-ca.pem:ro
+    logging:
+      <<: *awslogs
+      options:
+        awslogs-region: ${AWS_REGION:-ap-southeast-2}
+        awslogs-group: /gamepulse/prod
+        awslogs-create-group: "true"
+        awslogs-stream-prefix: pipeline
     cap_drop:
       - ALL
     security_opt:
