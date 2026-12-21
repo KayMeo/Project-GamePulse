@@ -481,7 +481,7 @@ infra/
 | Nội dung | Chốt ở |
 |---|---|
 | Endpoint chi tiết (tham số, response) của 2 service | Bước 8 |
-| Vue SPA phục vụ qua Caddy hay S3 + CloudFront | Bước 8 |
+| Vue SPA phục vụ qua Caddy | Bước 8 |
 | Cột chi tiết của từng bảng marts, định nghĩa chỉ số | Bước 9 |
 | Lộ trình theo tuần, spike 1–2 ngày đầu | Bước 10 |
 | Quy trình Git, CLAUDE.md | Bước 12 |

@@ -1,0 +1,28 @@
+{
+  "Rules": [
+    {
+      "ID": "raw-transition-to-standard-ia",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "raw/" },
+      "Transitions": [
+        { "Days": 30, "StorageClass": "STANDARD_IA" }
+      ],
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+    },
+    {
+      "ID": "dumps-glacier-and-expire",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "dumps/" },
+      "Transitions": [
+        { "Days": 30, "StorageClass": "GLACIER_IR" }
+      ],
+      "Expiration": { "Days": 90 }
+    },
+    {
+      "ID": "athena-results-expire",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "athena-results/" },
+      "Expiration": { "Days": 7 }
+    }
+  ]
+}
