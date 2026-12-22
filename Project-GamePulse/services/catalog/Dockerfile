@@ -1,4 +1,4 @@
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.base.json ./
@@ -15,7 +15,7 @@ COPY services/catalog/src ./services/catalog/src
 RUN npm run build -w services/catalog && \
     npm prune --omit=dev --workspace=services/catalog
 
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 ENV NODE_ENV=production
 
